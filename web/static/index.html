@@ -24,20 +24,20 @@
      one-off rgba() literals; going through variables keeps them in step if the
      accent ever moves again. */
   :root {
-    --bg:          #0d0d0f;
-    --card:        #17171b;
-    --card-hover:  #1d1d22;
-    --border:      #27272e;
-    --text:        #ededf0;
-    --text-dim:    #8b8b96;
-    --accent:      #453ae0;
-    --accent-hi:   #5a50ea;   /* hover state for accent-filled buttons */
-    --accent-soft: rgba(69, 58, 224, 0.14);
+    --bg:          #181e1e;
+    --card:        #1f2727;
+    --card-hover:  #263131;
+    --border:      #31413f;
+    --text:        #8ce7c8;
+    --text-dim:    #5f9c88;
+    --accent:      #8ce7c8;
+    --accent-hi:   #a8f0d8;   /* hover state for accent-filled buttons */
+    --accent-soft: rgba(140, 231, 200, 0.14);
     /* --accent is a FILL colour. At #453ae0 on a #0d0d0f background it fails
        contrast as small text (~3.2:1), so anything using it for TEXT — links,
        headings, the logo, log lines — uses this lighter tint instead (~8.5:1). */
-    --accent-text: #9d95f2;
-    --green:       #22c55e;
+    --accent-text: #8ce7c8;
+    --green:       #8ce7c8;
     --red:         #ef4444;
     --red-soft:    rgba(239, 68, 68, 0.14);
     --yellow:      #eab308;
@@ -91,7 +91,7 @@
   }
   .mode-badge {
     background: var(--accent-soft);
-    color: #a9a2f5;          /* accent is too dark to read as text on its own tint */
+    color: var(--accent-text);   /* mint accent text on its own soft tint */
     padding: 3px 10px;
     border-radius: 999px;
     font-size: 10px;
@@ -345,7 +345,7 @@
     text-decoration: none;
     cursor: pointer;
   }
-  .btn-deposit { flex: 1.6; background: var(--accent); color: #fff; }
+  .btn-deposit { flex: 1.6; background: var(--accent); color: var(--bg); }
   .btn-deposit:hover { background: var(--accent-hi); }
   .btn-withdraw {
     flex: 1;
@@ -396,7 +396,7 @@
     padding: 10px 0;
     border-radius: 8px;
     background: var(--accent);
-    color: #fff;              /* indigo is dark — white text, not the old dark-on-teal */
+    color: var(--bg);         /* mint fill is light — dark text on it */
     border: none;
     font-family: var(--font);
     font-size: 12px;
@@ -458,7 +458,7 @@
   }
   .pnl-ranges button:hover { color: var(--text); background: var(--card-hover); }
   .pnl-ranges button.active {
-    color: #fff;
+    color: var(--bg);
     background: var(--accent);
   }
   .pnl-balance { font-size: 30px; font-weight: 700; line-height: 1.2;
@@ -676,31 +676,32 @@
   .positions-table td:first-child { white-space: nowrap; min-width: 72px; }
   .empty-row { text-align: center; color: var(--text-dim); padding: 24px !important; }
 
+  /* History row: Side on the left, PnL (top) + Reason (below) right-aligned. */
+  .positions-table th.th-right { text-align: right; }
+  .positions-table td.pnl-cell { text-align: right; }
+  .pnl-main {
+    display: inline-block;
+    font-size: 15px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.2px;
+    line-height: 1.3;
+    padding-bottom: 2px;
+    border-bottom: 1px solid currentColor;   /* thin underline under the PnL figure */
+  }
+  .pnl-reason {
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--text-dim);
+    line-height: 1.3;
+  }
+  .positions-table td { vertical-align: middle; padding-top: 14px; padding-bottom: 14px; }
+
   /* Fixed height showing ~6 rows; the rest scrolls. Header stays sticky. */
   .history-container { height: 280px; overflow-y: auto; }
   .history-container thead th { position: sticky; top: 0; z-index: 1; }
 
-  /* ── Log area ────────────────────────────── */
-  .log-container {
-    height: 340px; overflow-y: auto;
-    padding: 8px 0; background: var(--bg);
-  }
-  /* The log stays MONOSPACE on purpose — it's aligned machine output where
-     timestamps and numbers should line up column-wise. The rest of the UI moved
-     to a proportional face; this panel is the one place that shouldn't. */
-  .log-line {
-    padding: 2px 24px; font-size: 11px; font-family: var(--font-mono);
-    line-height: 1.7; color: var(--text-dim); white-space: nowrap;
-  }
-  .log-line.signal     { color: var(--accent-text); }
-  .log-line:hover      { background: rgba(255,255,255,0.03); }
-  .log-line.open-trade { color: var(--green); }
-  .log-line.exit-win   { color: var(--green); }
-  .log-line.exit-loss  { color: var(--red); }
-  .log-line.warn       { color: var(--yellow); }
-  .log-line.error      { color: var(--red); font-weight: 700; }
-  .log-line.settle-win  { color: var(--green); }
-  .log-line.settle-loss { color: var(--red); }
+  /* Log area removed: the Live Log panel no longer exists. */
 
   .ws-status { font-size: 10px; display: flex; align-items: center; gap: 4px; }
 
@@ -720,7 +721,6 @@
     grid-template-columns: 1fr 1fr;
     /* "positions" row removed 2026-08-01 with the Open Positions module. */
     grid-template-areas:
-      "history    history"
       "poshistory poshistory";
     gap: 16px;
     padding: 16px 10px;
@@ -729,7 +729,6 @@
      the grid `gap` provides the separation the old edge borders used to. */
   /* Chart card disabled 2026-08-01 — the `chart` area no longer exists above. */
   /* .main-row > .btc-chart-card { grid-area: chart; min-width: 0; } */
-  .main-row > .live-log-section { grid-area: history; min-width: 0; }
   /* .main-row > .open-positions-section { grid-area: positions; min-width: 0; } */
   .main-row > .position-history-section { grid-area: poshistory; min-width: 0; }
 
@@ -786,7 +785,6 @@
     /* .main-row > .btc-chart-card { grid-area: auto; order: 1; } */
     /* .main-row > .open-positions-section { grid-area: auto; order: 2; } */
     .main-row > .position-history-section { grid-area: auto; order: 3; }
-    .main-row > .live-log-section { grid-area: auto; order: 4; }
     /* JS only measures/applies the matched height above 768px (see
        syncHistoryHeightToChart) and clears the inline style below it, so no
        CSS override is needed here — this comment just documents why. */
@@ -820,10 +818,8 @@
     .section.collapsed .section-title::after { transform: rotate(-90deg); }
     .section.collapsed .section-header { border-bottom: none; }
 
-    .history-container,
-    .log-container { transition: height 0.25s ease, padding 0.25s ease; }
-    .section.collapsed .history-container,
-    .section.collapsed .log-container {
+    .history-container { transition: height 0.25s ease, padding 0.25s ease; }
+    .section.collapsed .history-container {
       height: 0;
       /* log-container has vertical padding (8px 0); with box-sizing:border-box
          that padding is a floor under height:0, leaving a visible gap unless
@@ -842,9 +838,6 @@
     .table-scroll .positions-table { min-height: 0; }
     .section.collapsed .table-scroll { grid-template-rows: 0fr; }
 
-    /* Logs: shorter, allow long lines to scroll horizontally */
-    .log-container { height: 240px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .log-line { padding: 2px 14px; }
   }
 </style>
 </head>
@@ -1017,13 +1010,7 @@
   -->
 
 
-  <div class="section live-log-section">
-    <div class="section-header">
-      <span class="section-title">Live Log</span>
-      <span style="color:var(--text-dim);font-size:10px" id="logCount">0 lines</span>
-    </div>
-    <div class="log-container" id="logContainer"></div>
-  </div>
+  <!-- Live Log panel removed. -->
 
   <!-- DISABLED 2026-08-01: Open Positions module.
        Restore by uncommenting this block, the render() code that fills #posBody,
@@ -1056,10 +1043,10 @@
       <table class="positions-table">
         <thead>
           <!-- Entry / Exit / Qty / Order columns removed 2026-08-01 (not worth the width) -->
-          <tr><th>Side</th><th>Hold</th><th>PnL</th><th>Result</th><th>Reason</th><th>Closed</th></tr>
+          <tr><th>Side</th><th class="th-right">PnL / Reason</th></tr>
         </thead>
         <tbody id="histBody">
-          <tr><td colspan="6" class="empty-row">No closed positions yet</td></tr>
+          <tr><td colspan="2" class="empty-row">No closed positions yet</td></tr>
         </tbody>
       </table>
     </div>
@@ -1126,8 +1113,8 @@ function initBtcChart() {
   _btcChart = LightweightCharts.createChart(container, {
     autoSize: true,
     layout: {
-      background: { type: 'solid', color: '#162530' },
-      textColor: '#7a9aaa',
+      background: { type: 'solid', color: '#181e1e' },
+      textColor: '#5f9c88',
       fontFamily: "'JetBrains Mono', 'Fira Code', 'Consolas', monospace",
       fontSize: 10,
     },
@@ -1135,35 +1122,35 @@ function initBtcChart() {
       timeFormatter: _fmtUtc8Time,   // crosshair time label
     },
     grid: {
-      vertLines: { color: 'rgba(30,48,60,0.9)' },
-      horzLines: { color: 'rgba(30,48,60,0.9)' },
+      vertLines: { color: 'rgba(49,65,63,0.9)' },
+      horzLines: { color: 'rgba(49,65,63,0.9)' },
     },
     timeScale: {
       timeVisible: true,
       secondsVisible: false,
-      borderColor: '#1e303c',
+      borderColor: '#31413f',
       rightOffset: 3,
       barSpacing: 10,   // a bit wider than the default (~6px) — slightly zoomed in
       tickMarkFormatter: _fmtUtc8Time,   // axis tick labels, fixed at UTC+8
     },
     rightPriceScale: {
-      borderColor: '#1e303c',
+      borderColor: '#31413f',
       scaleMargins: { top: 0.15, bottom: 0.15 },
     },
     crosshair: {
       mode: LightweightCharts.CrosshairMode.Magnet,
-      vertLine: { color: '#27a69a', width: 1, style: 3 },
-      horzLine: { color: '#27a69a', width: 1, style: 3 },
+      vertLine: { color: '#8ce7c8', width: 1, style: 3 },
+      horzLine: { color: '#8ce7c8', width: 1, style: 3 },
     },
     handleScroll: true,
     handleScale: true,
   });
 
   _btcSeries = _btcChart.addCandlestickSeries({
-    upColor:       '#27a69a',
+    upColor:       '#8ce7c8',
     downColor:     '#ef5350',
     borderVisible: false,
-    wickUpColor:   '#27a69a',
+    wickUpColor:   '#8ce7c8',
     wickDownColor: '#ef5350',
     priceFormat:   { type: 'price', precision: 2, minMove: 0.01 },
     // Price lines (targets) don't influence autoscale on their own, so a target
@@ -1368,7 +1355,7 @@ function updateTradeMarkers(history) {
     markers.push({
       time: Math.floor(h.opened_at / 300) * 300,
       position: h.side === 'YES' ? 'belowBar' : 'aboveBar',
-      color: isWin ? '#27a69a' : '#ef5350',
+      color: isWin ? '#8ce7c8' : '#ef5350',
       shape: h.side === 'YES' ? 'arrowUp' : 'arrowDown',
     });
   }
@@ -1448,7 +1435,7 @@ function renderTradeLabels(history) {
 
     const isWin = h.result === 'WIN';
     const resCls = isWin ? 'positive' : 'negative';
-    const dotColor = isWin ? '#27a69a' : '#ef5350';
+    const dotColor = isWin ? '#8ce7c8' : '#ef5350';
     const exitStr = h.exit != null ? h.exit.toFixed(3) : '—';
     const box = document.createElement('div');
     box.className = 'trade-label';
@@ -1635,7 +1622,7 @@ function initPnlChart() {
     layout: {
       background: { type: 'solid', color: 'transparent' },
       // Matches --text-dim / --font in the :root palette.
-      textColor: '#8b8b96',
+      textColor: '#5f9c88',
       fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
       fontSize: 10,
     },
@@ -1649,7 +1636,7 @@ function initPnlChart() {
     timeScale: { visible: false, borderVisible: false, minBarSpacing: 0.001 },
     crosshair: {
       horzLine: { visible: false, labelVisible: false },
-      vertLine: { color: '#6b62ee', width: 1, style: 3, labelVisible: false },
+      vertLine: { color: '#8ce7c8', width: 1, style: 3, labelVisible: false },
     },
     handleScroll: false,
     handleScale: false,
@@ -1672,9 +1659,9 @@ function initPnlChart() {
     // Kept in step with --green / --red in the :root palette. Lightweight
     // Charts takes colour strings, not CSS vars, so these are the literal
     // values — update both together.
-    topLineColor: '#22c55e',
-    topFillColor1: 'rgba(34,197,94,0.30)',
-    topFillColor2: 'rgba(34,197,94,0.01)',
+    topLineColor: '#8ce7c8',
+    topFillColor1: 'rgba(140,231,200,0.30)',
+    topFillColor2: 'rgba(140,231,200,0.01)',
     bottomLineColor: '#ef4444',
     bottomFillColor1: 'rgba(239,68,68,0.01)',
     bottomFillColor2: 'rgba(239,68,68,0.30)',
@@ -1932,44 +1919,9 @@ $('pnlRanges').addEventListener('click', e => {
   switchPnlRange(btn.dataset.range);
 });
 
-// Desktop only: make Live Log's visible height match the BTC chart card's
-// actual rendered height, so the two cards in that row line up.
-// Measured directly in JS (not left to CSS grid/flex stretch) so it's exact
-// regardless of layout subtleties — mobile clears the inline style entirely
-// and falls back to the CSS's fixed height untouched.
+// Live Log panel and its height-sync helper were removed; only the mobile
+// breakpoint constant is kept for any code that still uses it.
 const MOBILE_BREAKPOINT_PX = 768;
-
-function syncHistoryHeightToChart() {
-  const logContainerEl = $('logContainer');
-  const chartCard = document.querySelector('.btc-chart-card');
-  const header = document.querySelector('.live-log-section .section-header');
-  if (!logContainerEl || !chartCard || !header) return;
-
-  if (window.innerWidth <= MOBILE_BREAKPOINT_PX) {
-    logContainerEl.style.height = '';   // clear override — CSS's fixed height applies
-    return;
-  }
-
-  // Measure the chart card's INTRINSIC height from its non-stretching children
-  // (chart-wrap has a fixed CSS height + flex:none), NOT chartCard.offsetHeight.
-  // The card and this log section share a grid row with align-items:stretch,
-  // so reading the card's stretched offsetHeight and then setting the log
-  // container from it forms a feedback loop: any sub-pixel/border overshoot in
-  // the log side grows the row, stretches the card, and each render() tick
-  // (which calls this) ratchets the height up unbounded over hours. Summing the
-  // card's own children makes this measurement stable and idempotent.
-  let intrinsic = 0;
-  for (const child of chartCard.children) intrinsic += child.offsetHeight;
-  const height = Math.max(80, intrinsic - header.offsetHeight);
-  logContainerEl.style.height = height + 'px';
-}
-
-// Disabled 2026-08-01 with the BTC chart — these only sized the Live Log to
-// match the chart card, and now no-op on every resize/load.
-// window.addEventListener('resize', syncHistoryHeightToChart);
-// window.addEventListener('load', syncHistoryHeightToChart);
-// setTimeout(syncHistoryHeightToChart, 300);
-// setTimeout(syncHistoryHeightToChart, 1000);
 
 // ── WebSocket ──────────────────────────────────
 let ws = null;
@@ -2080,7 +2032,7 @@ function render(d) {
   $('histCount').textContent = history.length;
   const histBody = $('histBody');
   if (history.length === 0) {
-    histBody.innerHTML = '<tr><td colspan="6" class="empty-row">No closed positions yet</td></tr>';
+    histBody.innerHTML = '<tr><td colspan="2" class="empty-row">No closed positions yet</td></tr>';
   } else {
     const hc = $('historyContainer');
     const prev = hc.scrollTop;
@@ -2088,39 +2040,20 @@ function render(d) {
       const cls = h.side === 'YES' ? 'side-yes' : 'side-no';
       const arrow = h.side === 'YES' ? '&#9650;' : '&#9660;';
       const pnlCls = h.pnl >= 0 ? 'positive' : 'negative';
-      const resCls = h.result === 'WIN' ? 'positive' : h.result === 'LOSS' ? 'negative' : 'neutral';
       // Entry / Exit / Qty / Order cells removed 2026-08-01 — keep in sync with
       // the <thead> and the empty-row colspan above (6 columns).
       return `<tr>
         <td class="${cls}">${arrow} ${sideLabel(h.side)}</td>
-        <td>${h.hold}s</td>
-        <td class="${pnlCls}">${h.pnl >= 0 ? '+' : ''}${h.pnl.toFixed(4)}</td>
-        <td class="${resCls}">${h.result || '--'}</td>
-        <td style="color:var(--text-dim)">${h.reason || ''}</td>
-        <td>${fmtAgo(h.closed_ago)}</td>
+        <td class="pnl-cell">
+          <div class="pnl-main ${pnlCls}">${h.pnl >= 0 ? '+' : ''}${h.pnl.toFixed(4)}</div>
+          <div class="pnl-reason">${h.reason || ''}</div>
+        </td>
       </tr>`;
     }).join('');
     hc.scrollTop = prev;
   }
 
-  // Logs
-  const logs = d.logs || [];
-  const lc = $('logContainer');
-  const atBottom = lc.scrollTop + lc.clientHeight >= lc.scrollHeight - 30;
-  lc.innerHTML = logs.map(line => {
-    let cls = '';
-    if      (line.includes('SIGNAL'))                          cls = 'signal';
-    else if (line.includes('OPEN'))                            cls = 'open-trade';
-    else if (line.includes('EXIT') && line.includes('pnl=+')) cls = 'exit-win';
-    else if (line.includes('EXIT') && line.includes('pnl=-')) cls = 'exit-loss';
-    else if (line.includes('SETTLE') && line.includes('WIN')) cls = 'settle-win';
-    else if (line.includes('SETTLE') && line.includes('LOSS'))cls = 'settle-loss';
-    else if (line.includes('[E]') || line.includes('[C]'))    cls = 'error';
-    else if (line.includes('[W]'))                             cls = 'warn';
-    return `<div class="log-line ${cls}">${escHtml(line)}</div>`;
-  }).join('');
-  $('logCount').textContent = logs.length + ' lines';
-  if (atBottom) lc.scrollTop = lc.scrollHeight;
+  // Live Log panel removed: logs are still sent by the backend, just not rendered.
 }
 
 function escHtml(s) {
