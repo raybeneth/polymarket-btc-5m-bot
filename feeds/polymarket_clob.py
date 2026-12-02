@@ -301,9 +301,12 @@ async def fetch_market_outcome(
 
     slug = f"btc-updown-5m-{int(window_start)}"
     try:
+        # Gamma returns [] for a finished market unless closed=true is passed
+        # (verified with scripts/probe_gamma.py); without it this lookup never
+        # found any resolved outcome.
         async with session.get(
             f"{GAMMA_HOST}/markets",
-            params={"slug": slug},
+            params={"slug": slug, "closed": "true"},
             timeout=aiohttp.ClientTimeout(total=10),
         ) as resp:
             if resp.status != 200:

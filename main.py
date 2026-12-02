@@ -60,6 +60,7 @@ from execution import order_manager
 from execution.risk import get_state
 from storage import db
 from utils.logger import setup_logging, attach_web_logger
+from utils import snapshot
 from web import server as web_server
 
 log = logging.getLogger(__name__)
@@ -204,6 +205,10 @@ async def evaluate_market(session: aiohttp.ClientSession, market) -> None:
                 log.info(f"[{mid}] 确认超时: 订单簿不可用，放弃入场")
             return
 
+        # Keep recording while a signal is parked (needed to evaluate the
+        # momentum-wait step); this branch already fetched both books.
+        snapshot.record(market, yes_book2, no_book2)
+
         book2 = yes_book2 if side2 == "YES" else no_book2
         current_price = book2.best_ask
         if current_price is None:
@@ -292,6 +297,9 @@ async def evaluate_market(session: aiohttp.ClientSession, market) -> None:
 
     # Filter 1: Direction
     dir_result = direction.check(yes_book, no_book)
+    # Observational snapshot of every evaluation cycle (EDGE_IMPROVEMENT_TODO
+    # section 1) — recorded before any gate can return, never affects trading.
+    snapshot.record(market, yes_book, no_book, dir_result)
     if not dir_result.passed:
         log.debug(f"[{mid}] 跳过方向: 信号过弱 ({dir_result.details.get('score_raw', 0):.0f})")
         return
@@ -673,6 +681,7 @@ async def main_loop() -> None:
         if not PAPER_TRADING:
             await order_manager.reconcile_positions(session)
         asyncio.create_task(run_scanner(session), name="market_scanner")
+        snapshot.start(session)
         await asyncio.sleep(3.0)
         log.info("主循环已启动")
 

@@ -99,3 +99,53 @@ CREATE TABLE IF NOT EXISTS account_state (
     balance    REAL NOT NULL,
     updated_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Per-evaluation market snapshots for calibration / backtests
+-- (docs/EDGE_IMPROVEMENT_TODO.md section 1). One row per active market per
+-- evaluation cycle (~2s), written whether or not a trade happens. Prices are
+-- YES (Up) / NO (Down) token quotes; *_bids/_asks are JSON [[price,size],...]
+-- (top 3 levels). cl_* = Chainlink, ex_* = exchange feed. edge_* = model fair
+-- probability minus ask minus FEE_PER_SHARE, computed for BOTH sides, with no
+-- filter applied. Trades are joined later via positions.market_id/opened_at.
+CREATE TABLE IF NOT EXISTS market_snapshots (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts             REAL NOT NULL,
+    window_start   INTEGER NOT NULL,
+    market_id      TEXT NOT NULL,
+    secs_to_expiry REAL NOT NULL,
+    yes_bid        REAL NULL,
+    yes_ask        REAL NULL,
+    no_bid         REAL NULL,
+    no_ask         REAL NULL,
+    yes_bids       TEXT NULL,
+    yes_asks       TEXT NULL,
+    no_bids        TEXT NULL,
+    no_asks        TEXT NULL,
+    tick_size      TEXT NULL,
+    price_source   TEXT NULL,
+    cl_now         REAL NULL,
+    cl_start       REAL NULL,
+    cl_age         REAL NULL,
+    ex_now         REAL NULL,
+    ex_start       REAL NULL,
+    sigma_per_s    REAL NULL,
+    z              REAL NULL,
+    p_up           REAL NULL,
+    edge_yes       REAL NULL,
+    edge_no        REAL NULL,
+    dir_score      REAL NULL,
+    mom_score      REAL NULL,
+    consistency    REAL NULL
+);
+CREATE INDEX IF NOT EXISTS idx_msnap_window ON market_snapshots (window_start);
+CREATE INDEX IF NOT EXISTS idx_msnap_ts     ON market_snapshots (ts);
+
+-- Final resolved outcome per 5m window, backfilled after expiry from
+-- Polymarket's own Gamma result (feeds.polymarket_clob.fetch_market_outcome).
+CREATE TABLE IF NOT EXISTS market_outcomes (
+    window_start INTEGER PRIMARY KEY,
+    market_id    TEXT NULL,
+    outcome      TEXT NOT NULL CHECK (outcome IN ('UP','DOWN')),
+    source       TEXT NOT NULL,
+    resolved_at  REAL NOT NULL
+);

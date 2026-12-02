@@ -290,6 +290,99 @@ def update_balance(balance: float) -> None:
     )
 
 
+# -- Market snapshots (calibration / backtests; docs/EDGE_IMPROVEMENT_TODO.md section 1) --
+_SNAPSHOT_COLS = (
+    'ts', 'window_start', 'market_id', 'secs_to_expiry',
+    'yes_bid', 'yes_ask', 'no_bid', 'no_ask',
+    'yes_bids', 'yes_asks', 'no_bids', 'no_asks', 'tick_size',
+    'price_source', 'cl_now', 'cl_start', 'cl_age', 'ex_now', 'ex_start',
+    'sigma_per_s', 'z', 'p_up', 'edge_yes', 'edge_no',
+    'dir_score', 'mom_score', 'consistency',
+)
+_SNAPSHOT_BUF_MAX = 5000
+_snapshot_buf: list = []
+_snapshot_buf_lock = threading.Lock()
+
+
+def queue_snapshot(row: dict) -> None:
+    """Buffer one snapshot row in memory (no I/O). flush_snapshots() writes the batch."""
+    with _snapshot_buf_lock:
+        if len(_snapshot_buf) >= _SNAPSHOT_BUF_MAX:
+            # DB stalled: drop the oldest half instead of growing without bound.
+            del _snapshot_buf[:_SNAPSHOT_BUF_MAX // 2]
+        _snapshot_buf.append(tuple(row.get(c) for c in _SNAPSHOT_COLS))
+
+
+def flush_snapshots() -> int:
+    """Write all buffered snapshot rows in ONE transaction. Run via run_in_executor.
+    Returns the number of rows written; raises on DB error (rows are dropped)."""
+    with _snapshot_buf_lock:
+        rows = list(_snapshot_buf)
+        _snapshot_buf.clear()
+    if not rows:
+        return 0
+    sql = (
+        f"INSERT INTO market_snapshots ({','.join(_SNAPSHOT_COLS)}) "
+        f"VALUES ({','.join('?' * len(_SNAPSHOT_COLS))})"
+    )
+    with _lock:
+        conn = _get_conn()
+        try:
+            conn.execute('BEGIN')
+            conn.executemany(sql, rows)
+            conn.execute('COMMIT')
+        except Exception:
+            try:
+                conn.execute('ROLLBACK')
+            except Exception:
+                pass
+            raise
+    return len(rows)
+
+
+def get_unresolved_windows(oldest_window_start: int, latest_window_start: int,
+                           limit: int = 10) -> list[tuple[int, str]]:
+    """Windows that have snapshots but no recorded outcome yet, oldest first.
+    Returns [(window_start, market_id), ...]."""
+    rows = _fetchall(
+        '''
+        SELECT s.window_start AS window_start, MIN(s.market_id) AS market_id
+        FROM market_snapshots s
+        LEFT JOIN market_outcomes o ON o.window_start = s.window_start
+        WHERE o.window_start IS NULL
+          AND s.window_start BETWEEN ? AND ?
+        GROUP BY s.window_start
+        ORDER BY s.window_start
+        LIMIT ?
+        ''',
+        (oldest_window_start, latest_window_start, limit),
+    )
+    return [(int(r['window_start']), r['market_id']) for r in rows]
+
+
+def upsert_market_outcome(window_start: int, market_id: Optional[str],
+                          outcome: str, source: str) -> None:
+    _execute(
+        '''
+        INSERT INTO market_outcomes (window_start, market_id, outcome, source, resolved_at)
+        VALUES (?, ?, ?, ?, ?)
+        ON CONFLICT(window_start) DO UPDATE SET
+            market_id = excluded.market_id, outcome = excluded.outcome,
+            source = excluded.source, resolved_at = excluded.resolved_at
+        ''',
+        (int(window_start), market_id, outcome, source, time.time()),
+    )
+
+
+def prune_market_snapshots(retention_days: int) -> int:
+    """Delete snapshots older than retention_days. Returns rows deleted."""
+    cur = _execute(
+        'DELETE FROM market_snapshots WHERE ts < ?',
+        (time.time() - retention_days * 86400,),
+    )
+    return cur.rowcount if cur.rowcount is not None else 0
+
+
 def get_strategy_links() -> list[dict]:
     """Other running strategy instances for the dashboard nav menu."""
     rows = _fetchall(

@@ -770,25 +770,42 @@ async def reconcile_positions(session: aiohttp.ClientSession) -> None:
         log.warning(f"[对账] 无法获取钱包地址: {_describe_exc(exc)}")
         return
 
+    # Data API v1 (/positions) was retired (HTTP 410). v2 returns
+    # {"data": [...], "pagination": {...}}; rows carry token_id / current_size,
+    # paging is cursor-only (the cursor needs the same `user` re-sent), and
+    # status defaults to OPEN, which also includes settled-but-unredeemed
+    # winners that still hold tokens.
+    onchain_rows: list = []
+    cursor = None
     try:
-        async with session.get(
-            "https://data-api.polymarket.com/positions",
-            params={"user": wallet},
-            timeout=aiohttp.ClientTimeout(total=10),
-        ) as resp:
-            resp.raise_for_status()
-            onchain = await resp.json()
+        for _ in range(10):
+            params = {"user": wallet, "limit": 1000}
+            if cursor:
+                params["cursor"] = cursor
+            async with session.get(
+                "https://data-api.polymarket.com/v2/positions",
+                params=params,
+                timeout=aiohttp.ClientTimeout(total=10),
+            ) as resp:
+                resp.raise_for_status()
+                body = await resp.json()
+            rows = body.get("data") if isinstance(body, dict) else None
+            onchain_rows.extend(rows if isinstance(rows, list) else [])
+            cursor = ((body.get("pagination") or {}).get("next_cursor")
+                      if isinstance(body, dict) else None)
+            if not cursor:
+                break
     except Exception as exc:
         log.warning(f"[对账] 查询链上持仓失败: {exc}")
         return
 
     onchain_by_token: dict[str, float] = {}
-    for p in onchain if isinstance(onchain, list) else []:
-        token = p.get("asset")
+    for p in onchain_rows:
+        token = p.get("token_id")
         if not token:
             continue
         try:
-            size = float(p.get("size", 0) or 0)
+            size = float(p.get("current_size", 0) or 0)
         except (TypeError, ValueError):
             size = 0.0
         if size > 1e-6:

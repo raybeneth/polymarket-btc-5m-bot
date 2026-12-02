@@ -442,6 +442,22 @@ FEE_PER_SHARE: float = float(os.getenv("FEE_PER_SHARE", "0.0"))
 PAPER_SETTLE_OUTCOME_WAIT_SECONDS: int = 180
 
 
+# ──────────────────────────────────────────────
+# MARKET SNAPSHOTS (data collection for calibration / backtests)
+# ──────────────────────────────────────────────
+# Record a snapshot of every active market on every evaluation cycle (~2s),
+# whether or not a trade happens, plus the final outcome after expiry. Purely
+# observational: never affects any trading decision. See
+# docs/EDGE_IMPROVEMENT_TODO.md section 1.
+# Size estimate: ~1 row/2s while one market is active, ~350 B/row => roughly
+# 15 MB/day, so 30 days is about 450 MB.
+SNAPSHOT_ENABLED: bool = os.getenv("SNAPSHOT_ENABLED", "true").lower() == "true"
+SNAPSHOT_RETENTION_DAYS: int = int(os.getenv("SNAPSHOT_RETENTION_DAYS", "30"))
+# Only try to backfill outcomes for windows newer than this (older ones that
+# Gamma never resolved are given up on instead of being retried forever).
+SNAPSHOT_OUTCOME_BACKFILL_MAX_AGE_S: int = 6 * 3600
+
+
 @dataclass
 class FilterResult:
     """Returned by every filter. Carries pass/fail, score, and human reason."""
