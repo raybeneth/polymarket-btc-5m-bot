@@ -681,21 +681,37 @@
   .positions-table td.pnl-cell { text-align: right; }
   .pnl-main {
     display: inline-block;
+    font-family: var(--font-mono);
     font-size: 15px;
-    font-weight: 600;
+    font-weight: 500;
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.2px;
+    letter-spacing: 0;
     line-height: 1.3;
     padding-bottom: 2px;
     border-bottom: 1px solid currentColor;   /* thin underline under the PnL figure */
   }
   .pnl-reason {
     margin-top: 4px;
+    font-family: var(--font);
     font-size: 11px;
+    font-weight: 400;
     color: var(--text-dim);
     line-height: 1.3;
   }
   .positions-table td { vertical-align: middle; padding-top: 14px; padding-bottom: 14px; }
+
+  /* Numeric readouts: monospace digits at medium weight, labels stay in the
+     regular sans face (matches the reference screenshot). */
+  .btc-price,
+  .info-value,
+  .stat-value,
+  .portfolio-avail-value,
+  .portfolio-balance,
+  .pnl-balance {
+    font-family: var(--font-mono);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
 
   /* Fixed height showing ~6 rows; the rest scrolls. Header stays sticky. */
   .history-container { height: 280px; overflow-y: auto; }
