@@ -171,7 +171,7 @@ def get_recent_closed(limit: Optional[int] = 50) -> list[dict]:
     """
     base_sql = """
         SELECT order_id, mode, side, entry_price, exit_price, shares,
-               pnl, result, exit_reason, opened_at, closed_at
+               pnl, result, exit_reason, opened_at, closed_at, market_end_ts
         FROM positions
         WHERE status='CLOSED'
         ORDER BY closed_at DESC
@@ -194,6 +194,7 @@ def get_recent_closed(limit: Optional[int] = 50) -> list[dict]:
             "exit_reason": row["exit_reason"],
             "opened_at": float(row["opened_at"] or 0.0),
             "closed_at": float(row["closed_at"] or 0.0),
+            "market_end_ts": float(row["market_end_ts"] or 0.0),
         }
         for row in rows
     ]
