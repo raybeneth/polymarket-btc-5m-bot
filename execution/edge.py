@@ -54,35 +54,62 @@ def sweep(levels, shares: float, limit: float, *, buy: bool) -> Optional[Quote]:
     return None
 
 
-def buy_quote(book, fair: float, budget: float, now: float) -> Optional[Quote]:
+def buy_quote(book, fair: float, budget: float, now: float,
+              checks: Optional[list] = None) -> Optional[Quote]:
+    def report(code, message):
+        if checks is not None:
+            checks.append((code, message))
+
     if not fresh_book(book, now) or book.neg_risk:
+        report("book", "盘口缺失、超过3秒未更新或市场类型不支持")
         return None
     if not all(math.isfinite(value) for value in (fair, budget, FEE_PER_SHARE, FAIR_VALUE_MIN_EDGE)):
+        report("parameters", "概率或预算/费用/edge参数不是有限值")
         return None
     if not 0 < fair < 1 or budget <= 0 or FEE_PER_SHARE < 0 or FAIR_VALUE_MIN_EDGE <= 0:
+        report("parameters", "概率或预算/费用/edge参数范围无效")
         return None
     if book.spread is None or not 0 <= book.spread <= SPREAD_MAX_ALLOWED:
+        report("spread", f"买卖价差不合格: spread={book.spread} 上限={SPREAD_MAX_ALLOWED:.4f}")
         return None
     limit = tick_price(fair - FEE_PER_SHARE - FAIR_VALUE_MIN_EDGE, book.tick_size)
     if not 0 < limit < 1:
+        report("limit", "净edge不足以形成合法限价，或tick无效")
         return None
     shares = math.floor(budget / (limit + FEE_PER_SHARE) * 100) / 100
     if shares < (book.min_order_size or 0):
+        report("size", f"预算不足以满足最小数量: 目标={shares:.2f} 最小={book.min_order_size}")
         return None
-    return sweep(book.asks, shares, limit, buy=True)
+    quote = sweep(book.asks, shares, limit, buy=True)
+    if quote is None:
+        report("edge_depth", f"限价内深度不足或净edge不够: fair={fair:.4f} ask={book.best_ask} "
+               f"费用={FEE_PER_SHARE:.4f} 限价={limit:.4f} 目标={shares:.2f}股 最低edge={FAIR_VALUE_MIN_EDGE:.4f}")
+    else:
+        report("passed", f"通过 fair={fair:.4f} VWAP={quote.average:.4f} "
+               f"净edge={fair - quote.average - FEE_PER_SHARE:+.4f} 数量={shares:.2f}")
+    return quote
 
 
-def entry_decision(market, yes_book, no_book) -> Optional[TradeDecision]:
+def entry_decision(market, yes_book, no_book, checks: Optional[list] = None) -> Optional[TradeDecision]:
     now = time.time()
     if not EDGE_MIN_ENTRY_REMAINING < market.end_timestamp - now <= 300:
+        if checks is not None:
+            checks.append(("time", f"剩余时间={market.end_timestamp - now:.0f}s，不满足 >{EDGE_MIN_ENTRY_REMAINING:.0f}s 且≤300s"))
         return None
     valuation = fair_value.check(market.end_timestamp, "YES", 0.0, now=now, require_tradable=True)
     if not valuation.passed:
+        if checks is not None:
+            checks.append(("valuation", valuation.reason))
         return None
     probability = valuation.details["p_up"]
+    if checks is not None:
+        checks.append(("probability", f"模型结算概率：上涨(YES)={probability:.2%}，下跌(NO)={1 - probability:.2%}"))
     candidates = []
     for side, book, fair in (("YES", yes_book, probability), ("NO", no_book, 1 - probability)):
-        quote = buy_quote(book, fair, EDGE_TRADE_BUDGET_USD, now)
+        side_checks = [] if checks is not None else None
+        quote = buy_quote(book, fair, EDGE_TRADE_BUDGET_USD, now, side_checks)
+        if checks is not None:
+            checks.extend((f"{side}:{code}", f"{side} {message}") for code, message in side_checks)
         if quote is None:
             continue
         net_edge = fair - quote.average - FEE_PER_SHARE

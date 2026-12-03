@@ -23,6 +23,31 @@ def test_event_filter_hides_startup_and_untagged_errors():
         assert event_filter.filter(record("trade", event))
 
 
+def test_check_reports_are_throttled_and_repeat_as_heartbeat(monkeypatch, caplog):
+    monkeypatch.setattr(logger, "_check_reports", {})
+    clock = {"now": 0.0}
+    monkeypatch.setattr(logger.time, "monotonic", lambda: clock["now"])
+    with caplog.at_level(logging.INFO, logger="trading"):
+        logger.log_entry_check("market", "waiting", "积累行情 1/30")
+        clock["now"] = 2
+        logger.log_entry_check("market", "waiting", "积累行情 3/30")
+        clock["now"] = 30
+        logger.log_entry_check("market", "waiting", "积累行情 20/30")
+        clock["now"] = 36
+        logger.log_entry_check("market", "passed", "检查通过")
+    assert len(caplog.records) == 3
+    assert all(entry.trading_event == "CHECK" for entry in caplog.records)
+
+
+def test_check_events_reach_web_and_restored_history(monkeypatch):
+    monkeypatch.setattr(server, "_log_buffer", deque(maxlen=300))
+    monkeypatch.setattr(server, "_log_db_queue", queue.Queue())
+    server.WebLogHandler().handle(record("波动率历史不足", "CHECK"))
+    server.preload_logs(["21:08:47  [I] [CHECK] 暂无可评估市场"])
+    assert len(server._log_buffer) == 2
+    assert all("[CHECK]" in line for line in server._log_buffer)
+
+
 def test_web_handler_and_history_only_include_trading_events(monkeypatch):
     monkeypatch.setattr(server, "_log_buffer", deque(maxlen=300))
     monkeypatch.setattr(server, "_log_db_queue", queue.Queue())

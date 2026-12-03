@@ -111,7 +111,8 @@ def check(market_end_ts: float, side: str, ask: float, now: Optional[float] = No
 
     source, start, px_now = _pick_source(window_start)
     if require_tradable and (source != "chainlink" or remaining <= 0):
-        return Valuation(False, "交易估值需要新鲜 Chainlink 数据和未到期市场")
+        return Valuation(False, "交易估值未就绪：Chainlink过期/缺少窗口起始价或市场已到期 "
+                         f"(行情年龄={chainlink_price.get_latest_age():.1f}s，上限={_CHAINLINK_MAX_AGE:.0f}s)")
     if (start is None or px_now is None or not math.isfinite(start)
             or not math.isfinite(px_now) or start <= 0 or px_now <= 0):
         return Valuation(
@@ -127,7 +128,9 @@ def check(market_end_ts: float, side: str, ask: float, now: Optional[float] = No
                    if timestamp <= now and math.isfinite(price) and price > 0}
         if (len(seconds) < EDGE_VOL_MIN_SAMPLES
                 or max(seconds) - min(seconds) < EDGE_VOL_MIN_SPAN_SECONDS):
-            return Valuation(False, "波动率历史不足，暂停交易估值")
+            span = max(seconds) - min(seconds) if seconds else 0
+            return Valuation(False, f"波动率历史不足：有效秒数={len(seconds)}/{EDGE_VOL_MIN_SAMPLES}，"
+                             f"跨度={span}/{EDGE_VOL_MIN_SPAN_SECONDS:.0f}s，继续积累行情")
     sigma = realised_vol_per_s(samples)
     if require_tradable and (sigma is None or not math.isfinite(sigma)):
         return Valuation(False, "波动率数据无效，暂停交易估值")

@@ -730,8 +730,8 @@
   .history-container { height: 280px; overflow-y: auto; }
   .history-container thead th { position: sticky; top: 0; z-index: 1; }
 
-  .log-container { height: 280px; overflow-y: auto; padding: 10px 14px; font: 12px/1.8 monospace; }
-  .log-line { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-dim); }
+  .log-container { height: 280px; overflow: auto; padding: 10px 14px; font: 12px/1.8 monospace; -webkit-overflow-scrolling: touch; }
+  .log-line { white-space: nowrap; overflow-wrap: normal; width: max-content; min-width: 100%; color: var(--text-dim); }
   .log-line[data-event="SIGNAL"], .log-line[data-event="EDGE"] { color: var(--text); }
   .log-line[data-event="OPEN"] { color: #6dcda1; }
   .log-line[data-event="CLOSE"], .log-line[data-event="SETTLE"] { color: #e4bf79; }
@@ -1003,7 +1003,7 @@
       <span id="logCount" class="ws-status">0</span>
     </div>
     <div id="logContainer" class="log-container" role="log" aria-label="Bot Log" aria-live="polite">
-      <div class="log-line">等待有效 edge 信号或交易事件…</div>
+      <div class="log-line">等待开仓检查或交易事件…</div>
     </div>
   </section>
 
@@ -2141,7 +2141,7 @@ function render(d) {
 let lastTradingLogs = '';
 
 function renderTradingLogs(lines) {
-  const allowed = /^\d{2}:\d{2}:\d{2}  \[[IWEC]\] \[(EDGE|SIGNAL|ORDER|OPEN|CLOSE|SETTLE)\] /;
+  const allowed = /^\d{2}:\d{2}:\d{2}  \[[IWEC]\] \[(CHECK|EDGE|SIGNAL|ORDER|OPEN|CLOSE|SETTLE)\] /;
   const visible = lines.filter(line => typeof line === 'string' && allowed.test(line)).slice(-300);
   const serialized = JSON.stringify(visible);
   if (serialized === lastTradingLogs) return;
@@ -2160,7 +2160,7 @@ function renderTradingLogs(lines) {
   if (!visible.length) {
     const empty = document.createElement('div');
     empty.className = 'log-line';
-    empty.textContent = '等待有效 edge 信号或交易事件…';
+    empty.textContent = '等待开仓检查或交易事件…';
     fragment.appendChild(empty);
   }
   container.replaceChildren(fragment);

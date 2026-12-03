@@ -36,7 +36,7 @@ from execution import edge
 from execution import order_manager
 from execution.risk import get_state
 from storage import db
-from utils.logger import setup_logging, attach_web_logger
+from utils.logger import setup_logging, attach_web_logger, log_entry_check
 from utils import snapshot
 from web import server as web_server
 
@@ -77,14 +77,27 @@ async def evaluate_market(session: aiohttp.ClientSession, market) -> None:
     """Record market inputs and trade executable settlement-value discrepancies."""
     yes_book, no_book = await fetch_both_books(session, market)
     if yes_book is None or no_book is None:
+        log_entry_check(market.market_id, "book_fetch", "开仓检查：YES/NO盘口获取失败，等待下一轮")
         return
     snapshot.record(market, yes_book, no_book)
     state = get_state()
-    if (market.market_id in _traded_markets
-            or state.position_for_market(market.market_id)
-            or web_server.is_trading_paused()):
+    if web_server.is_trading_paused():
+        log_entry_check(market.market_id, "paused", "开仓检查：交易已暂停")
         return
-    decision = edge.entry_decision(market, yes_book, no_book)
+    if state.position_for_market(market.market_id):
+        log_entry_check(market.market_id, "holding", "开仓检查：已有持仓，继续持仓管理，不重复开仓")
+        return
+    if market.market_id in _traded_markets:
+        log_entry_check(market.market_id, "traded", "开仓检查：本轮市场已交易，等待下一轮市场")
+        return
+    checks = []
+    decision = edge.entry_decision(market, yes_book, no_book, checks)
+    account_ok, account_reason = state.can_trade(0)
+    status = ",".join(code for code, _ in checks) + f":account={account_ok}"
+    summary = "；".join(message for _, message in checks)
+    log_entry_check(market.market_id, status,
+                    f"开仓检查：剩余={market.end_timestamp - time.time():.0f}s；{summary}；"
+                    f"账户持仓/日亏损={'通过' if account_ok else account_reason}；余额及下单前复核待执行")
     if decision is None:
         return
     log.info(
@@ -287,6 +300,7 @@ async def main_loop() -> None:
             markets = get_active_markets()
 
             if not markets:
+                log_entry_check("扫描", "no_markets", "主循环运行中，暂无可评估市场，等待扫描结果")
                 web_server.update_state(_build_web_state())
                 await web_server.broadcast()
                 await asyncio.sleep(5.0)
@@ -298,6 +312,7 @@ async def main_loop() -> None:
                 results = await asyncio.gather(*tasks, return_exceptions=True)
                 for m, result in zip(market_list, results):
                     if isinstance(result, Exception):
+                        log_entry_check(m.market_id, "error", f"开仓检查异常：{type(result).__name__}，详见 errors.log")
                         log.error(f"[{m.market_id[:10]}] evaluate_market 异常: {result!r}", exc_info=result)
                 await order_manager.check_early_exits(session)
                 await order_manager.resolve_expired_positions(session)

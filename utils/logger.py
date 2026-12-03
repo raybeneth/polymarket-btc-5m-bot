@@ -25,7 +25,24 @@ _NOISY_LOGGERS = ("httpx", "httpcore", "websockets", "asyncio.selector_events")
 
 CST = timezone(timedelta(hours=8))
 
-TRADING_EVENTS = frozenset({"EDGE", "SIGNAL", "ORDER", "OPEN", "CLOSE", "SETTLE"})
+TRADING_EVENTS = frozenset({"CHECK", "EDGE", "SIGNAL", "ORDER", "OPEN", "CLOSE", "SETTLE"})
+
+_check_reports: dict[str, tuple[str, float]] = {}
+
+
+def log_entry_check(key: str, status: str, message: str) -> None:
+    now = time.monotonic()
+    previous = _check_reports.get(key)
+    if previous and previous[0] == status and now - previous[1] < 30:
+        return
+    if previous and now - previous[1] < 5:
+        return
+    _check_reports[key] = (status, now)
+    for stale in [item for item, (_, timestamp) in _check_reports.items() if now - timestamp > 600]:
+        del _check_reports[stale]
+    logging.getLogger("trading").info(
+        "%s | %s", key, message, extra={"trading_event": "CHECK"},
+    )
 
 
 class TradingEventFilter(logging.Filter):

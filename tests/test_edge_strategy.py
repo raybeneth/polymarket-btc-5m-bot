@@ -107,6 +107,34 @@ def test_no_trade_without_valid_valuation_or_edge(setup):
     assert edge.entry_decision(market, book(now), book(now, "no")) is None
 
 
+def test_entry_checks_explain_both_sides_without_changing_decision(setup):
+    now, market, _ = setup
+    checks = []
+    decision = edge.entry_decision(market, book(now), book(now, "no"), checks)
+    assert decision.side == "YES"
+    assert [code for code, _ in checks] == ["probability", "YES:passed", "NO:edge_depth"]
+    assert "上涨(YES)=65.00%" in checks[0][1]
+    assert "下跌(NO)=35.00%" in checks[0][1]
+    assert "净edge=" in checks[1][1]
+    assert "限价=" in checks[2][1]
+
+
+def test_probabilities_reported_even_without_entry_edge(setup):
+    now, market, probability = setup
+    probability["up"] = 0.5
+    checks = []
+    assert edge.entry_decision(market, book(now), book(now, "no"), checks) is None
+    assert checks[0] == ("probability", "模型结算概率：上涨(YES)=50.00%，下跌(NO)=50.00%")
+
+
+def test_entry_checks_explain_missing_valuation(setup):
+    now, market, probability = setup
+    probability["valid"] = False
+    checks = []
+    assert edge.entry_decision(market, book(now), book(now, "no"), checks) is None
+    assert checks == [("valuation", "test")]
+
+
 def test_main_executes_without_entry_timing_band_and_deduplicates(setup, monkeypatch):
     now, market, _ = setup
     market.end_timestamp = now + 240
