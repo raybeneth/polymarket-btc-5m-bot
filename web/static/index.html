@@ -671,6 +671,9 @@
   .positions-table tr:hover td { background: rgba(255, 255, 255, 0.03); }
   .side-yes { color: var(--green); font-weight: 700; }
   .side-no  { color: var(--red);   font-weight: 700; }
+  /* Position History: UP/DOWN labels use normal weight (not bold). */
+  .position-history-section .side-yes,
+  .position-history-section .side-no { font-weight: 400; }
   /* Side column: keep arrow + YES/NO on one line, never wrap */
   .positions-table th:first-child,
   .positions-table td:first-child { white-space: nowrap; min-width: 72px; }
@@ -699,20 +702,6 @@
     line-height: 1.3;
   }
   .positions-table td { vertical-align: middle; padding-top: 14px; padding-bottom: 14px; }
-
-  /* Numeric readouts: monospace digits at medium weight, labels stay in the
-     regular sans face (matches the reference screenshot). */
-  .btc-price,
-  .info-value,
-  .stat-value,
-  .portfolio-avail-value,
-  .portfolio-balance,
-  .pnl-balance {
-    font-family: var(--font-mono);
-    font-weight: 500;
-    font-variant-numeric: tabular-nums;
-  }
-
   /* Fixed height showing ~6 rows; the rest scrolls. Header stays sticky. */
   .history-container { height: 280px; overflow-y: auto; }
   .history-container thead th { position: sticky; top: 0; z-index: 1; }
