@@ -25,6 +25,13 @@ _NOISY_LOGGERS = ("httpx", "httpcore", "websockets", "asyncio.selector_events")
 
 CST = timezone(timedelta(hours=8))
 
+TRADING_EVENTS = frozenset({"EDGE", "SIGNAL", "ORDER", "OPEN", "CLOSE", "SETTLE"})
+
+
+class TradingEventFilter(logging.Filter):
+    def filter(self, record: logging.LogRecord) -> bool:
+        return getattr(record, "trading_event", None) in TRADING_EVENTS
+
 
 def _cst_converter(secs: float) -> time.struct_time:
     """Render log timestamps in UTC+8 regardless of the host's system timezone."""
@@ -42,7 +49,7 @@ def setup_logging() -> None:
         sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding="utf-8", errors="replace")
 
     console_formatter = colorlog.ColoredFormatter(
-        "%(log_color)s%(asctime)s %(levelname)-8s%(reset)s %(name)s — %(message)s",
+        "%(log_color)s%(asctime)s [%(trading_event)s]%(reset)s %(message)s",
         datefmt="%H:%M:%S",
         log_colors={
             "DEBUG":    "cyan",
@@ -56,6 +63,7 @@ def setup_logging() -> None:
 
     handler = colorlog.StreamHandler(stream=sys.stderr)
     handler.setFormatter(console_formatter)
+    handler.addFilter(TradingEventFilter())
 
     root = logging.getLogger()
     root.setLevel(getattr(logging, LOG_LEVEL.upper(), logging.INFO))
@@ -70,7 +78,10 @@ def setup_logging() -> None:
     fh = logging.handlers.RotatingFileHandler(
         "bot.log", maxBytes=20 * 1024 * 1024, backupCount=5, encoding="utf-8",
     )
-    fh.setFormatter(file_formatter)
+    event_formatter = logging.Formatter("%(asctime)s [%(trading_event)s] %(message)s")
+    event_formatter.converter = _cst_converter
+    fh.setFormatter(event_formatter)
+    fh.addFilter(TradingEventFilter())
     root.addHandler(fh)
 
     # WARNING+ only, with full tracebacks — the one place to look for
@@ -98,6 +109,7 @@ def attach_web_logger() -> None:
     """Attach web log handler so log lines are pushed to the web dashboard."""
     from web.server import WebLogHandler
     handler = WebLogHandler()
+    handler.addFilter(TradingEventFilter())
     handler.setLevel(getattr(logging, LOG_LEVEL.upper(), logging.INFO))
     logging.getLogger().addHandler(handler)
 
@@ -122,6 +134,11 @@ def log_position_open(order_id: str, market_id: str, side: str,
     )
     with open(POSITION_LOG_FILE, "a", encoding="utf-8") as f:
         f.write(line)
+    logging.getLogger("trading").info(
+        "%s 开仓 %s | 市场=%s | 成本=%.4f 数量=%.2f 净edge=%+.4f | 订单=%s",
+        mode, side, market_id[:12], entry_price, shares, net_edge, order_id,
+        extra={"trading_event": "OPEN"},
+    )
 
 
 def log_position_close(order_id: str, market_id: str, side: str,
@@ -138,3 +155,8 @@ def log_position_close(order_id: str, market_id: str, side: str,
     )
     with open(POSITION_LOG_FILE, "a", encoding="utf-8") as f:
         f.write(line)
+    logging.getLogger("trading").info(
+        "%s 平仓 %s | 市场=%s | %.4f→%.4f 数量=%.2f 盈亏=%+.4f | %s | 订单=%s",
+        mode, side, market_id[:12], entry_price, exit_price, shares, pnl, result, order_id,
+        extra={"trading_event": "SETTLE" if "SETTLE" in result else "CLOSE"},
+    )

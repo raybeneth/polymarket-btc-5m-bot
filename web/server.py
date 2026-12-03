@@ -7,6 +7,7 @@ Runs alongside the bot's main loop in the same event loop.
 import asyncio
 import json
 import logging
+import re
 import os
 import queue
 import threading
@@ -72,7 +73,11 @@ def preload_logs(lines: list[str]) -> None:
     dashboard shows a continuous history across restarts.
     """
     global _log_buffer
-    _log_buffer = deque(list(lines) + list(_log_buffer), maxlen=_MAX_LOG_LINES)
+    from utils.logger import TRADING_EVENTS
+    pattern = re.compile(r"^\d{2}:\d{2}:\d{2}  \[[IWEC]\] \[(\w+)\] ")
+    filtered = [line for line in lines
+                if (match := pattern.match(line)) and match.group(1) in TRADING_EVENTS]
+    _log_buffer = deque(filtered + list(_log_buffer), maxlen=_MAX_LOG_LINES)
 
 
 def _log_writer_loop() -> None:
@@ -282,7 +287,11 @@ class WebLogHandler(logging.Handler):
 
     def emit(self, record: logging.LogRecord) -> None:
         try:
-            ts = time.strftime("%H:%M:%S", time.localtime(record.created))
+            from utils.logger import TRADING_EVENTS, _cst_converter
+            event = getattr(record, "trading_event", None)
+            if event not in TRADING_EVENTS:
+                return
+            ts = time.strftime("%H:%M:%S", _cst_converter(record.created))
             msg = record.getMessage().strip()
             if not msg:
                 return
@@ -292,7 +301,7 @@ class WebLogHandler(logging.Handler):
             if record.exc_info and record.exc_info[1] is not None:
                 exc = record.exc_info[1]
                 msg = f"{msg} | {type(exc).__name__}: {exc}"
-            line = f"{ts}  [{level}] {msg}"
+            line = f"{ts}  [{level}] [{event}] {msg}"
             add_log_line(line)
             # Persist off the hot path — the writer thread does the DB insert.
             try:

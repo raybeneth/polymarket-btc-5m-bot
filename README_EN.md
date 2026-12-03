@@ -134,6 +134,16 @@ reads nor writes them. Newly created databases do not contain those columns.
 
 ## Code and verification
 
+The dashboard trading-log panel, console and `bot.log` display only structured
+trading events: SIGNAL, EDGE, ORDER, OPEN, CLOSE and SETTLE. Signals include
+probability, executable VWAP, fee reserve and net edge; order events include
+submission, rejection and cancellation. Startup, connection and database
+messages are excluded. Untagged warnings/errors, including credential and feed
+failures, remain in `errors.log` with diagnostic details. Old untagged dashboard
+logs are excluded when restoring history. Keep `LOG_LEVEL=INFO` to see events.
+The panel shows up to 300 lines and follows new lines only when scrolled to the
+bottom; trade and position backup files remain available.
+
 - `main.py`: raw market snapshots, both-side decision and market deduplication.
 - `execution/edge.py`: depth-aware quotes, tick-safe price caps and value exits.
 - `execution/order_manager.py`: refreshed entry, paper/live execution and settlement.

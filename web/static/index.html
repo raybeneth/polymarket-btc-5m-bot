@@ -643,7 +643,7 @@
 
   /* ── Section — standalone bordered card (matches Portfolio/Profit-Loss).
      overflow:hidden clips the header background + tables to the rounded
-     corners, and keeps the mobile collapse height-animation contained. ── */
+     corners. ── */
   .section {
     background: var(--card);   /* was transparent — cards need the lifted surface */
     border: 1px solid var(--border);
@@ -730,7 +730,11 @@
   .history-container { height: 280px; overflow-y: auto; }
   .history-container thead th { position: sticky; top: 0; z-index: 1; }
 
-  /* Log area removed: the Live Log panel no longer exists. */
+  .log-container { height: 280px; overflow-y: auto; padding: 10px 14px; font: 12px/1.8 monospace; }
+  .log-line { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--text-dim); }
+  .log-line[data-event="SIGNAL"], .log-line[data-event="EDGE"] { color: var(--text); }
+  .log-line[data-event="OPEN"] { color: #6dcda1; }
+  .log-line[data-event="CLOSE"], .log-line[data-event="SETTLE"] { color: #e4bf79; }
 
   .ws-status { font-size: 10px; display: flex; align-items: center; gap: 4px; }
 
@@ -750,7 +754,8 @@
     grid-template-columns: 1fr 1fr;
     /* "positions" row removed 2026-08-01 with the Open Positions module. */
     grid-template-areas:
-      "poshistory poshistory";
+      "poshistory poshistory"
+      "logs logs";
     gap: 16px;
     padding: 16px 10px;
   }
@@ -760,6 +765,7 @@
   /* .main-row > .btc-chart-card { grid-area: chart; min-width: 0; } */
   /* .main-row > .open-positions-section { grid-area: positions; min-width: 0; } */
   .main-row > .position-history-section { grid-area: poshistory; min-width: 0; }
+  .main-row > .live-log-section { grid-area: logs; min-width: 0; }
 
   /* ── Mobile / narrow screens ─────────────────
      Stack the 50/50 grids, let wide tables scroll horizontally,
@@ -800,6 +806,7 @@
     /* .main-row > .btc-chart-card { grid-area: auto; order: 1; } */
     /* .main-row > .open-positions-section { grid-area: auto; order: 2; } */
     .main-row > .position-history-section { grid-area: auto; order: 3; }
+    .main-row > .live-log-section { grid-area: auto; order: 4; }
     /* JS only measures/applies the matched height above 768px (see
        syncHistoryHeightToChart) and clears the inline style below it, so no
        CSS override is needed here — this comment just documents why. */
@@ -813,45 +820,6 @@
     .empty-row { padding: 16px !important; }
 
     .section-header { padding: 10px 14px; }
-
-    /* Collapsible sections (mobile only): tap the header to fold/unfold the
-       body with a smooth transition instead of an instant display:none.
-       history-container/log-container already have a fixed pixel height, so
-       we transition `height` straight to 0. table-scroll's height depends on
-       row count, so it uses the CSS grid fr-track technique (1fr <-> 0fr),
-       which animates smoothly to/from an auto content height without ever
-       needing to know the pixel value up front. */
-    .section-header { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; }
-    .section-title::after {
-      content: '▾';
-      display: inline-block;
-      margin-left: 8px;
-      font-size: 9px;
-      color: var(--text-dim);
-      transition: transform 0.25s ease;
-    }
-    .section.collapsed .section-title::after { transform: rotate(-90deg); }
-    .section.collapsed .section-header { border-bottom: none; }
-
-    .history-container { transition: height 0.25s ease, padding 0.25s ease; }
-    .section.collapsed .history-container {
-      height: 0;
-      /* log-container has vertical padding (8px 0); with box-sizing:border-box
-         that padding is a floor under height:0, leaving a visible gap unless
-         it's zeroed too. history-container has no padding, so this is a no-op
-         for it but harmless. */
-      padding-top: 0;
-      padding-bottom: 0;
-    }
-
-    .table-scroll {
-      display: grid;
-      grid-template-rows: 1fr;
-      transition: grid-template-rows 0.25s ease;
-      overflow-y: hidden;
-    }
-    .table-scroll .positions-table { min-height: 0; }
-    .section.collapsed .table-scroll { grid-template-rows: 0fr; }
 
   }
 </style>
@@ -1029,7 +997,15 @@
   -->
 
 
-  <!-- Live Log panel removed. -->
+  <section class="section live-log-section">
+    <div class="section-header">
+      <span class="section-title">Bot Log</span>
+      <span id="logCount" class="ws-status">0</span>
+    </div>
+    <div id="logContainer" class="log-container" role="log" aria-label="Bot Log" aria-live="polite">
+      <div class="log-line">等待有效 edge 信号或交易事件…</div>
+    </div>
+  </section>
 
   <!-- DISABLED 2026-08-01: Open Positions module.
        Restore by uncommenting this block, the render() code that fills #posBody,
@@ -1937,10 +1913,6 @@ $('pnlRanges').addEventListener('click', e => {
   switchPnlRange(btn.dataset.range);
 });
 
-// Live Log panel and its height-sync helper were removed; only the mobile
-// breakpoint constant is kept for any code that still uses it.
-const MOBILE_BREAKPOINT_PX = 768;
-
 // ── WebSocket ──────────────────────────────────
 let ws = null;
 let lastHealth = [];
@@ -2163,7 +2135,37 @@ function render(d) {
     hc.scrollTop = prev;
   }
 
-  // Live Log panel removed: logs are still sent by the backend, just not rendered.
+  renderTradingLogs(d.logs || []);
+}
+
+let lastTradingLogs = '';
+
+function renderTradingLogs(lines) {
+  const allowed = /^\d{2}:\d{2}:\d{2}  \[[IWEC]\] \[(EDGE|SIGNAL|ORDER|OPEN|CLOSE|SETTLE)\] /;
+  const visible = lines.filter(line => typeof line === 'string' && allowed.test(line)).slice(-300);
+  const serialized = JSON.stringify(visible);
+  if (serialized === lastTradingLogs) return;
+  lastTradingLogs = serialized;
+  const container = $('logContainer');
+  const follow = container.scrollHeight - container.scrollTop - container.clientHeight < 32;
+  const previousScroll = container.scrollTop;
+  const fragment = document.createDocumentFragment();
+  for (const line of visible) {
+    const row = document.createElement('div');
+    row.className = 'log-line';
+    row.dataset.event = line.match(allowed)[1];
+    row.textContent = line;
+    fragment.appendChild(row);
+  }
+  if (!visible.length) {
+    const empty = document.createElement('div');
+    empty.className = 'log-line';
+    empty.textContent = '等待有效 edge 信号或交易事件…';
+    fragment.appendChild(empty);
+  }
+  container.replaceChildren(fragment);
+  $('logCount').textContent = String(visible.length);
+  container.scrollTop = follow ? container.scrollHeight : previousScroll;
 }
 
 function escHtml(s) {
@@ -2306,16 +2308,6 @@ $('pauseModalInput').addEventListener('keydown', e => { if (e.key === 'Enter') s
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (pauseModal.classList.contains('open')) closePauseModal();
-});
-
-// Mobile: tap a section header (Position History / Open Positions / Live Log)
-// to collapse or expand its body. No-op on desktop. render() only rewrites the
-// body innerHTML, never the .section element, so the collapsed state persists.
-document.querySelectorAll('.section-header').forEach(h => {
-  h.addEventListener('click', () => {
-    if (!window.matchMedia('(max-width: 768px)').matches) return;
-    h.closest('.section').classList.toggle('collapsed');
-  });
 });
 
 if (demoHistory) {

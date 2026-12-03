@@ -51,6 +51,7 @@ from storage import db
 from utils.logger import log_trade, log_position_open, log_position_close
 
 log = logging.getLogger(__name__)
+trade_log = logging.LoggerAdapter(log, {"trading_event": "ORDER"})
 
 
 # ─────────────────────────────────────────────
@@ -209,7 +210,7 @@ async def _paper_execute(decision: TradeDecision) -> bool:
     actual_size = decision.shares * (decision.entry_price + decision.fee_per_share)
     ok, reason = state.can_trade(actual_size)
     if not ok:
-        log.warning(f"[模拟] 风控拦截: {reason}")
+        trade_log.warning(f"[模拟] 风控拦截: {reason}")
         return False
 
     simulated_fill_price = decision.entry_price + decision.fee_per_share
@@ -228,13 +229,6 @@ async def _paper_execute(decision: TradeDecision) -> bool:
         usd_size=actual_size,
     )
     state.record_open(pos)
-
-    side_icon = "^" if decision.side == "YES" else "v"
-    log.info(
-        f"OPEN {side_icon} {decision.side} @ {simulated_fill_price:.3f} "
-        f"qty={shares:.2f} ${actual_size:.2f} "
-        f"net_edge={decision.net_edge:+.4f} {order_id}"
-    )
 
     await asyncio.get_event_loop().run_in_executor(
         None,
@@ -275,14 +269,14 @@ async def _paper_execute(decision: TradeDecision) -> bool:
 async def _live_execute(decision: TradeDecision) -> bool:
     """Place a real limit order on Polymarket CLOB."""
     if not EDGE_FEES_CONFIGURED:
-        log.warning("实盘入场需要显式配置 FEE_PER_SHARE 每股手续费上界")
+        trade_log.warning("实盘入场需要显式配置 FEE_PER_SHARE 每股手续费上界")
         return False
     # negRisk markets use a different exchange contract; this bot's live path
     # has never been exercised against one, so refuse rather than assume it
     # works. BTC 5-min Up/Down markets are plain binary markets and should
     # always read neg_risk=False — this is a safety net, not expected to fire.
     if decision.neg_risk:
-        log.warning(
+        trade_log.warning(
             f"[实盘] 跳过: 市场为 negRisk 合约(neg_risk=True)，实盘下单尚未针对此类型验证 "
             f"token={decision.token_id[:12]}…"
         )
@@ -295,7 +289,7 @@ async def _live_execute(decision: TradeDecision) -> bool:
     # position and daily-loss gates still apply below.
     ok, reason = state.can_trade(0)
     if not ok:
-        log.warning(f"[实盘] 风控拦截: {reason}")
+        trade_log.warning(f"[实盘] 风控拦截: {reason}")
         return False
 
     actual_size = EDGE_TRADE_BUDGET_USD
@@ -303,10 +297,10 @@ async def _live_execute(decision: TradeDecision) -> bool:
     if real_balance is None:
         real_balance = await get_wallet_balance_usdc()
     if real_balance is None:
-        log.warning("[实盘] 无法查询钱包USDC余额，为安全起见跳过本次下单")
+        trade_log.warning("[实盘] 无法查询钱包USDC余额，为安全起见跳过本次下单")
         return False
     if real_balance < actual_size:
-        log.warning(f"[实盘] 钱包USDC余额不足: 现有{real_balance:.2f} < 需要{actual_size:.2f}")
+        trade_log.warning(f"[实盘] 钱包USDC余额不足: 现有{real_balance:.2f} < 需要{actual_size:.2f}")
         return False
 
     client = await _get_clob_client()
@@ -321,12 +315,12 @@ async def _live_execute(decision: TradeDecision) -> bool:
 
     min_size = decision.min_order_size or 0.0
     if min_size > 0 and shares < min_size:
-        log.warning(
+        trade_log.warning(
             f"[实盘] 跳过: 下单量 {shares:.2f} 低于该市场最小下单量 {min_size:.2f}"
         )
         return False
 
-    log.info(
+    trade_log.info(
         f"[实盘] 提交买单 {decision.side} | "
         f"代币={decision.token_id[:12]}… | "
         f"限价={limit_price:.4f}(tick={decision.tick_size or '0.01'}) | "
@@ -341,25 +335,25 @@ async def _live_execute(decision: TradeDecision) -> bool:
             side="BUY",
         )
     except Exception as exc:
-        log.error(f"[实盘] 订单提交失败: {_describe_exc(exc)}")
+        trade_log.error(f"[实盘] 订单提交失败: {_describe_exc(exc)}")
         return False
 
     if not response.ok:
-        log.warning(f"[实盘] 订单被拒绝: {response.code} — {response.message}")
+        trade_log.warning(f"[实盘] 订单被拒绝: {response.code} — {response.message}")
         return False
 
     order_id = response.order_id
-    log.info(f"[实盘] 订单已提交: {order_id}")
+    trade_log.info(f"[实盘] 订单已提交: {order_id}")
 
     # Poll for fill/partial-fill or timeout
     fill_price, filled_shares = await _wait_for_fill(client, order_id, limit_price, shares)
     if filled_shares <= 0:
-        log.warning(f"[实盘] 订单 {order_id} 在 {ORDER_FILL_TIMEOUT_SECONDS}s 内未成交 — 正在撤单")
+        trade_log.warning(f"[实盘] 订单 {order_id} 在 {ORDER_FILL_TIMEOUT_SECONDS}s 内未成交 — 正在撤单")
         await client.cancel_order(order_id=order_id)
         return False
 
     if filled_shares < shares - 1e-6:
-        log.warning(
+        trade_log.warning(
             f"[实盘] 订单 {order_id} 仅部分成交: {filled_shares:.2f}/{shares:.2f} 份 — "
             f"撤销剩余未成交部分，按实际成交量建仓"
         )
@@ -381,13 +375,6 @@ async def _live_execute(decision: TradeDecision) -> bool:
         usd_size=actual_cost,
     )
     state.record_open(pos)
-
-    side_icon = "^" if decision.side == "YES" else "v"
-    log.info(
-        f"OPEN {side_icon} {decision.side} @ {fill_price:.3f} "
-        f"qty={filled_shares:.2f} ${actual_cost:.2f} "
-        f"net_edge={decision.net_edge:+.4f} {order_id}"
-    )
 
     await asyncio.get_event_loop().run_in_executor(
         None,
@@ -498,10 +485,12 @@ async def _refresh_entry(decision: TradeDecision) -> bool:
     valuation = fair_value.check(decision.market_end_ts, decision.side, 0.0,
                                  now=now, require_tradable=True)
     if not valuation.passed:
+        trade_log.info("取消入场 %s: %s", decision.market_id[:12], valuation.reason)
         return False
     fair = valuation.details["fair"]
     quote = edge.buy_quote(book, fair, EDGE_TRADE_BUDGET_USD, now)
     if quote is None:
+        trade_log.info("取消入场 %s: 最新盘口不满足净 edge 或成交约束", decision.market_id[:12])
         return False
     decision.entry_price = quote.average
     decision.limit_price = quote.limit
@@ -517,7 +506,15 @@ async def _refresh_entry(decision: TradeDecision) -> bool:
     valuation.details.update({"edge": decision.net_edge, "average": quote.average,
                              "limit": quote.limit, "fee": FEE_PER_SHARE})
     decision.valuation_details = valuation.details
-    return _entry_valid(decision)
+    valid = _entry_valid(decision)
+    if valid:
+        log.info(
+            "下单前重估 %s %s | fair=%.4f VWAP=%.4f fee=%.4f edge=%+.4f limit=%.4f shares=%.2f",
+            decision.market_id[:12], decision.side, fair, quote.average,
+            FEE_PER_SHARE, decision.net_edge, quote.limit, quote.shares,
+            extra={"trading_event": "EDGE"},
+        )
+    return valid
 
 
 async def execute(decision: TradeDecision) -> bool:
@@ -551,7 +548,7 @@ async def _submit_exit(state, pos, exit_reason: str, best_bid: float) -> None:
             order_type="FOK",
         )
         if not response.ok:
-            log.warning(f"[实盘] {exit_reason} 卖单被拒绝 {pos.order_id}: {response.code} — {response.message}")
+            trade_log.warning(f"[实盘] {exit_reason} 卖单被拒绝 {pos.order_id}: {response.code} — {response.message}")
             return
         sell_order_id = response.order_id
         _pending_exits[pos.order_id] = {
@@ -562,9 +559,9 @@ async def _submit_exit(state, pos, exit_reason: str, best_bid: float) -> None:
             "fee_per_share": FEE_PER_SHARE,
             "limit_price": best_bid,
         }
-        log.info(f"[实盘] {exit_reason} 卖单已提交 {pos.order_id} -> {sell_order_id} @ {best_bid:.3f}")
+        trade_log.info(f"[实盘] {exit_reason} 卖单已提交 {pos.order_id} -> {sell_order_id} @ {best_bid:.3f}")
     except Exception as exc:
-        log.warning(f"[实盘] {exit_reason} 卖出提交失败 {pos.order_id}: {_describe_exc(exc)}")
+        trade_log.warning(f"[实盘] {exit_reason} 卖出提交失败 {pos.order_id}: {_describe_exc(exc)}")
 
 
 async def _poll_pending_exits(state) -> None:
@@ -583,18 +580,12 @@ async def _poll_pending_exits(state) -> None:
             size_matched = float(status.size_matched or 0)
             fill_price = float(status.price or 0)
         except Exception as exc:
-            log.warning(f"[实盘] 查询卖单状态失败 {sell_order_id}: {_describe_exc(exc)}")
+            trade_log.warning(f"[实盘] 查询卖单状态失败 {sell_order_id}: {_describe_exc(exc)}")
             continue
 
         if size_matched >= pos.shares - 1e-6:
             exit_price = (fill_price if fill_price > 0 else info["limit_price"]) - info["fee_per_share"]
             pnl = state.record_close(pos.market_id, exit_price)
-            hold_time = int(time.time() - pos.opened_at)
-            log.info(
-                f"EXIT {exit_reason} {pos.side} "
-                f"{pos.entry_price:.3f}->{exit_price:.3f} "
-                f"pnl={pnl:+.2f} hold={hold_time}s {pos.order_id}"
-            )
             await asyncio.get_event_loop().run_in_executor(
                 None, lambda: db.close_position(pos.order_id, exit_price, exit_reason)
             )
@@ -612,15 +603,15 @@ async def _poll_pending_exits(state) -> None:
             )
             del _pending_exits[key]
         elif size_matched > 0:
-            log.error("FOK 卖单报告部分成交，保留待对账状态: %s", sell_order_id)
+            trade_log.error("FOK 卖单报告部分成交，保留待对账状态: %s", sell_order_id)
         elif status_val in ("unmatched", "cancelled", "canceled"):
-            log.warning(
+            trade_log.warning(
                 f"[实盘] {exit_reason} 卖单未成交/被取消 {sell_order_id} — "
                 f"仓位 {pos.order_id} 仍持有，下轮重新尝试平仓"
             )
             del _pending_exits[key]
         elif time.time() - info["submitted_at"] > ORDER_FILL_TIMEOUT_SECONDS * 3:
-            log.warning(f"[实盘] 卖单 {sell_order_id} 长时间未成交，撤单后下轮重试")
+            trade_log.warning(f"[实盘] 卖单 {sell_order_id} 长时间未成交，撤单后下轮重试")
             await client.cancel_order(order_id=sell_order_id)
             del _pending_exits[key]
 

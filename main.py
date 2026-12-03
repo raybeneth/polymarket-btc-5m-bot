@@ -88,10 +88,11 @@ async def evaluate_market(session: aiohttp.ClientSession, market) -> None:
     if decision is None:
         return
     log.info(
-        "EDGE %s fair=%.4f VWAP=%.4f fee=%.4f edge=%+.4f limit=%.4f shares=%.2f budget=$%.2f",
-        decision.side, decision.fair_probability, decision.entry_price,
+        "市场=%s %s fair=%.4f VWAP=%.4f fee=%.4f edge=%+.4f limit=%.4f shares=%.2f budget=$%.2f",
+        market.market_id[:12], decision.side, decision.fair_probability, decision.entry_price,
         decision.fee_per_share, decision.net_edge,
         decision.limit_price, decision.shares, decision.trade_size_usd,
+        extra={"trading_event": "SIGNAL"},
     )
     if await order_manager.execute(decision):
         _traded_markets.add(market.market_id)
