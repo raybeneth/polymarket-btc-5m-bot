@@ -15,6 +15,7 @@ from collections import deque
 from pathlib import Path
 
 from aiohttp import web
+from web.health import HealthMonitor
 
 log = logging.getLogger(__name__)
 
@@ -32,12 +33,13 @@ _MAX_LOG_LINES = 200
 # ─────────────────────────────────────────────
 
 _state: dict = {}
+_health_monitor = HealthMonitor()
 _log_buffer: deque = deque(maxlen=_MAX_LOG_LINES)
 _ws_clients: set[web.WebSocketResponse] = set()
 
 # Password-gated pause switch for new trade entries — main.py's evaluate_market()
 # checks is_trading_paused() and skips opening new positions while true. Existing
-# open positions are unaffected: stop-loss/force-exit/reconciliation keep running
+# open positions are unaffected: value exits/risk exits/reconciliation keep running
 # regardless, since those manage risk already taken on, not new entries.
 _trading_paused: bool = False
 
@@ -102,6 +104,7 @@ def _get_snapshot() -> dict:
     """Build a full JSON-serialisable snapshot for clients."""
     snapshot = dict(_state)
     snapshot["logs"] = list(_log_buffer)
+    snapshot["api_health"] = _health_monitor.results
     return snapshot
 
 
@@ -161,7 +164,7 @@ async def _handle_api_state(request: web.Request) -> web.Response:
 #                 from the 2s WebSocket broadcast in render() instead)
 # Kept commented rather than deleted so the chart can be restored in one step.
 # The BTC price FEED itself is untouched — feeds.btc_price still drives
-# direction.py, _btc_entry_ready() and settlement via get_prices_since().
+# market observations and dashboard prices.
 #
 # async def _handle_api_klines(request: web.Request) -> web.Response:
 #     from feeds import btc_price
@@ -308,6 +311,7 @@ async def start_web_server() -> None:
     """Start aiohttp web server as a background task in the running event loop."""
     _start_log_writer()  # begin persisting dashboard log lines to SQLite
     app = web.Application()
+    app.cleanup_ctx.append(_health_monitor.lifecycle)
     app.router.add_get("/", _handle_index)
     app.router.add_get("/avatar.png", _handle_avatar)
     app.router.add_get("/api/state", _handle_api_state)

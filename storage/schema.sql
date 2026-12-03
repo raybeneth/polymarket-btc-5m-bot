@@ -17,8 +17,6 @@ CREATE TABLE IF NOT EXISTS positions (
     entry_price     REAL NOT NULL,
     shares          REAL NOT NULL,
     usd_size        REAL NOT NULL,
-    combined_score  REAL NULL,
-    filter_scores   TEXT NULL,          -- JSON
 
     opened_at       REAL NOT NULL,
     market_end_ts   REAL NULL,
@@ -65,20 +63,12 @@ CREATE TABLE IF NOT EXISTS strategy_links (
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
--- Per-poll order-book snapshot for OPEN positions — diagnostic trail behind
--- stop-loss fills. check_early_exits writes one row every loop (~2s) for each
--- open position, capturing the best_bid/best_ask it saw at that instant plus
--- the nominal stop level. Lets a stop that fills far below its stop price be
--- traced to either a real best_bid gap between two polls, or a missing/one-
--- sided book (triggered='NO_BOOK'). `triggered` names the exit reason this
--- snapshot fired (STOP_LOSS/TAKE_PROFIT/FORCE_EXIT), else NULL.
+-- Per-poll order-book observations and value/risk exit decisions.
 CREATE TABLE IF NOT EXISTS position_book_snapshots (
     id             INTEGER PRIMARY KEY AUTOINCREMENT,
     order_id       TEXT NOT NULL,
     side           TEXT NOT NULL CHECK (side IN ('YES','NO')),
     entry_price    REAL NOT NULL,
-    stop_price     REAL NULL,
-    tp_price       REAL NULL,
     best_bid       REAL NULL,
     best_ask       REAL NULL,
     spread         REAL NULL,
@@ -132,10 +122,7 @@ CREATE TABLE IF NOT EXISTS market_snapshots (
     z              REAL NULL,
     p_up           REAL NULL,
     edge_yes       REAL NULL,
-    edge_no        REAL NULL,
-    dir_score      REAL NULL,
-    mom_score      REAL NULL,
-    consistency    REAL NULL
+    edge_no        REAL NULL
 );
 CREATE INDEX IF NOT EXISTS idx_msnap_window ON market_snapshots (window_start);
 CREATE INDEX IF NOT EXISTS idx_msnap_ts     ON market_snapshots (ts);

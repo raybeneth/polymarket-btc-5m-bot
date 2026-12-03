@@ -134,32 +134,6 @@ class OrderBook:
             return self.best_ask - self.best_bid
         return None
 
-    def ask_depth(self, within_price: float) -> float:
-        """Total shares available on the ask side up to `within_price`."""
-        return sum(lvl.size for lvl in self.asks if lvl.price <= within_price)
-
-    def bid_depth(self, within_price: float) -> float:
-        """Total shares available on the bid side down to `within_price`."""
-        return sum(lvl.size for lvl in self.bids if lvl.price >= within_price)
-
-    def imbalance(self, levels: int = 5) -> float:
-        """
-        Orderbook imbalance score in [-1, +1].
-
-        Standard microstructure convention:
-          bids = resting demand (support) → bid-heavy pushes price up → bullish
-          asks = resting supply (overhang) → ask-heavy pushes price down → bearish
-
-        +1 = all volume on bid side (demand dominant → bullish)
-        -1 = all volume on ask side (supply dominant → bearish)
-        """
-        ask_vol = sum(lvl.size for lvl in self.asks[:levels])
-        bid_vol = sum(lvl.size for lvl in self.bids[:levels])
-        total = ask_vol + bid_vol
-        if total == 0:
-            return 0.0
-        # More bid volume means demand outweighs supply → bullish signal
-        return (bid_vol - ask_vol) / total
 
 
 @dataclass
@@ -438,9 +412,14 @@ async def fetch_order_book(
         except (TypeError, ValueError):
             min_order_size = None
 
+    try:
+        book_timestamp = float(data.get("timestamp") or time.time() * 1000) / 1000
+    except (ValueError, TypeError):
+        return None
+
     return OrderBook(
         token_id=token_id,
-        fetched_at=time.time(),
+        fetched_at=book_timestamp,
         bids=bids,
         asks=asks,
         tick_size=data.get("tick_size"),

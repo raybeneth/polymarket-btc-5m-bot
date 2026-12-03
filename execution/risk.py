@@ -3,11 +3,10 @@ Risk manager — enforces daily loss limits and prevents double-entry.
 
 Tracks:
   - realised P&L for the current UTC day
-  - currently open position (only 1 at a time)
+  - currently open positions
 
 Entry gates are MAX_CONCURRENT_POSITIONS, MAX_DAILY_LOSS_USD and available
-balance. There is deliberately no consecutive-loss circuit breaker — see the
-note in config.py next to ORDER_TYPE for why it was removed.
+balance.
 """
 import time
 from dataclasses import dataclass, field
@@ -15,7 +14,7 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from config import (
-    MAX_DAILY_LOSS_USD, MAX_CONCURRENT_POSITIONS, TRADE_SIZE_USD,
+    MAX_DAILY_LOSS_USD, MAX_CONCURRENT_POSITIONS,
 )
 import logging
 

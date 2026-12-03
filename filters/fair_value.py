@@ -24,12 +24,13 @@ import time
 from typing import Optional
 
 from config import (
-    FilterResult,
+    Valuation,
     FAIR_VALUE_VOL_LOOKBACK,
     FAIR_VALUE_VOL_FLOOR_PER_S,
-    FAIR_VALUE_EDGE_FULL,
     FEE_PER_SHARE,
     MARKET_DURATION_SECONDS,
+    EDGE_VOL_MIN_SAMPLES,
+    EDGE_VOL_MIN_SPAN_SECONDS,
 )
 from feeds import btc_price, chainlink_price
 
@@ -78,11 +79,6 @@ def prob_up(price_now: float, price_start: float, sigma_per_s: float, remaining_
     return _norm_cdf(math.log(price_now / price_start) / sd)
 
 
-def edge_score(edge: float) -> float:
-    """Edge → [0,100] score for the combined-score pipeline (0 at ≤0 edge)."""
-    return round(max(0.0, min(100.0, edge / FAIR_VALUE_EDGE_FULL * 100.0)), 1)
-
-
 def _start_price(source: str, window_start: int) -> Optional[float]:
     key = (source, window_start)
     if key in _start_cache:
@@ -106,39 +102,43 @@ def _pick_source(window_start: int) -> tuple[str, Optional[float], Optional[floa
     return "exchange", _start_price("exchange", window_start), btc_price.get_latest()
 
 
-def check(market_end_ts: float, side: str, ask: float, now: Optional[float] = None) -> FilterResult:
-    """
-    Fair probability and edge for buying `side` ("YES"=Up / "NO"=Down) at `ask`.
-
-    passed=False only when the inputs are unavailable (no start price yet,
-    e.g. the bot started mid-window). Whether a small/negative edge blocks
-    the trade is the caller's decision (FAIR_VALUE_MODE).
-    `score` is the edge in cents (may be negative) so it is recorded verbatim
-    in positions.filter_scores; use edge_score() for a 0-100 pipeline score.
-    """
+def check(market_end_ts: float, side: str, ask: float, now: Optional[float] = None,
+          require_tradable: bool = False) -> Valuation:
+    """Estimate settlement probability; require_tradable enforces trading data quality."""
     now = time.time() if now is None else now
     window_start = int(market_end_ts - MARKET_DURATION_SECONDS)
     remaining = max(0.0, market_end_ts - now)
 
     source, start, px_now = _pick_source(window_start)
-    if start is None or px_now is None or start <= 0 or px_now <= 0:
-        return FilterResult(
-            passed=False, score=0.0,
+    if require_tradable and (source != "chainlink" or remaining <= 0):
+        return Valuation(False, "交易估值需要新鲜 Chainlink 数据和未到期市场")
+    if (start is None or px_now is None or not math.isfinite(start)
+            or not math.isfinite(px_now) or start <= 0 or px_now <= 0):
+        return Valuation(
+            passed=False,
             reason="无窗口起始价，无法计算公允概率",
             details={"source": source, "window_start": window_start},
         )
 
     feed = chainlink_price if source == "chainlink" else btc_price
-    sigma = realised_vol_per_s(feed.get_prices_since(now - FAIR_VALUE_VOL_LOOKBACK))
+    samples = feed.get_prices_since(now - FAIR_VALUE_VOL_LOOKBACK)
+    if require_tradable:
+        seconds = {int(timestamp) for timestamp, price in samples
+                   if timestamp <= now and math.isfinite(price) and price > 0}
+        if (len(seconds) < EDGE_VOL_MIN_SAMPLES
+                or max(seconds) - min(seconds) < EDGE_VOL_MIN_SPAN_SECONDS):
+            return Valuation(False, "波动率历史不足，暂停交易估值")
+    sigma = realised_vol_per_s(samples)
+    if require_tradable and (sigma is None or not math.isfinite(sigma)):
+        return Valuation(False, "波动率数据无效，暂停交易估值")
     sigma_used = max(sigma or 0.0, FAIR_VALUE_VOL_FLOOR_PER_S)
 
     p_up = prob_up(px_now, start, sigma_used, remaining)
     fair = p_up if side == "YES" else 1.0 - p_up
     edge = fair - ask - FEE_PER_SHARE
 
-    return FilterResult(
+    return Valuation(
         passed=True,
-        score=round(edge * 100.0, 2),
         reason=(
             f"公允{side}={fair:.3f} 卖一={ask:.3f} edge={edge:+.3f} "
             f"(起始={start:,.2f} 现={px_now:,.2f} 剩{remaining:.0f}s σ={sigma_used:.2e}/√s {source})"

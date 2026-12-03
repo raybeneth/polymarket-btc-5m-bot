@@ -21,7 +21,7 @@ from rich.panel import Panel
 from rich.table import Table
 from rich.text import Text
 
-from config import STOP_LOSS_RATIO, MAX_DAILY_LOSS_USD, PAPER_TRADING
+from config import MAX_DAILY_LOSS_USD, PAPER_TRADING
 
 
 # ─────────────────────────────────────────────
@@ -218,7 +218,6 @@ class Dashboard:
                 side_icon = "[green]▲[/]" if pos.side == "YES" else "[red]▼[/]"
                 side_color = "green" if pos.side == "YES" else "red"
                 hold = int(now - pos.opened_at)
-                stop_price = pos.entry_price * (1 - STOP_LOSS_RATIO)
                 remaining = max(0, int(pos.market_end_ts - now)) if pos.market_end_ts > 0 else "?"
 
                 line = (
@@ -226,7 +225,6 @@ class Dashboard:
                     f"[{_VALUE}]@ {pos.entry_price:.3f}[/]  "
                     f"[{_DIM}]qty={pos.shares:.2f}  "
                     f"hold={hold}s  "
-                    f"stop={stop_price:.3f}  "
                     f"exp={remaining}s  "
                     f"{pos.order_id}[/]"
                 )

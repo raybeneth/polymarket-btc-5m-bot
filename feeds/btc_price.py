@@ -121,7 +121,7 @@ _KLINE_SOURCES = {
 }
 
 # Rolling buffer: (unix_timestamp_float, price_float)
-# Keep 10 minutes of history so direction signals have enough lookback
+# Keep 10 minutes of history for market observations and price references
 _MAX_HISTORY_SECONDS = 600
 _price_history: deque[tuple[float, float]] = deque()
 _latest_price: Optional[float] = None
@@ -173,26 +173,9 @@ def get_chart_series(seconds: float = _MAX_HISTORY_SECONDS, bucket: float = 2.0)
     return out
 
 
-def get_price_n_seconds_ago(seconds: int) -> Optional[float]:
-    """
-    Return the closest price sample from `seconds` ago.
-    Used by direction filter for momentum calculation.
-    """
-    target = time.time() - seconds
-    candidates = [(t, p) for t, p in _price_history if t <= target]
-    if not candidates:
-        return None
-    # return the most recent sample that is still older than target
-    return candidates[-1][1]
-
-
 def get_price_at(target_ts: float, tolerance: float = 30.0) -> Optional[float]:
     """
     Return the price sample closest to absolute timestamp `target_ts`.
-
-    Unlike `get_price_n_seconds_ago` (which is relative to now), this looks up
-    an absolute point in time — needed for settling a market against its own
-    open/close window (market_end_ts - 300 .. market_end_ts).
 
     Returns None if no sample lies within `tolerance` seconds of the target
     (e.g. the target predates our rolling buffer).
@@ -340,8 +323,7 @@ async def start_feed() -> None:
     # DISABLED 2026-08-01: kline REST polling served only the dashboard's BTC
     # candlestick chart, which is now commented out (web/server.py, index.html).
     # This stops one outbound REST request per 60s to the exchange. The WS trade
-    # feed above is untouched — it fills _price_history, which direction.py and
-    # settlement depend on.
+    # feed above is untouched — it fills _price_history, for market observations.
     # asyncio.create_task(_run_klines(), name="btc_klines")
     # Wait until first price arrives before returning
     for _ in range(100):

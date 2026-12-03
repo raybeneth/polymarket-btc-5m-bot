@@ -1,5 +1,5 @@
 """
-Market snapshot recorder (docs/EDGE_IMPROVEMENT_TODO.md section 1).
+Market inputs and settlement-value snapshot recorder.
 
 Purely observational: every active market is recorded on every evaluation
 cycle (~2s) whether or not a trade happens, plus the final resolved outcome
@@ -7,7 +7,7 @@ after expiry. Nothing here may ever affect a trading decision, and nothing
 here may raise into the main loop.
 
 Public API:
-  record(market, yes_book, no_book, dir_result=None)  - sync, no I/O (buffers a row)
+  record(market, yes_book, no_book)  - sync, no I/O (buffers a row)
   start(session)                                      - launch flush + outcome-backfill tasks
 """
 import asyncio
@@ -44,7 +44,7 @@ def _side_levels(levels, n: int = 3) -> Optional[str]:
     return json.dumps([[lvl.price, lvl.size] for lvl in levels[:n]])
 
 
-def build_row(market, yes_book, no_book, dir_result=None) -> dict:
+def build_row(market, yes_book, no_book) -> dict:
     """Build one market_snapshots row (a dict keyed by db._SNAPSHOT_COLS)."""
     now = time.time()
     window_start = int(market.end_timestamp - MARKET_DURATION_SECONDS)
@@ -77,13 +77,6 @@ def build_row(market, yes_book, no_book, dir_result=None) -> dict:
     ex_now = btc_price.get_latest()
     ex_start = btc_price.get_price_at(window_start, tolerance=30.0)
 
-    dir_score = mom_score = consistency = None
-    if dir_result is not None:
-        dd = dir_result.details or {}
-        dir_score = dd.get("score_raw")
-        mom_score = (dd.get("momentum") or {}).get("momentum_score")
-        consistency = dd.get("consistency")
-
     return {
         "ts": now,
         "window_start": window_start,
@@ -109,18 +102,15 @@ def build_row(market, yes_book, no_book, dir_result=None) -> dict:
         "p_up": p_up,
         "edge_yes": edge_yes,
         "edge_no": edge_no,
-        "dir_score": dir_score,
-        "mom_score": mom_score,
-        "consistency": consistency,
     }
 
 
-def record(market, yes_book, no_book, dir_result=None) -> None:
+def record(market, yes_book, no_book) -> None:
     """Buffer one snapshot. Never raises; a no-op when SNAPSHOT_ENABLED is false."""
     if not SNAPSHOT_ENABLED:
         return
     try:
-        db.queue_snapshot(build_row(market, yes_book, no_book, dir_result))
+        db.queue_snapshot(build_row(market, yes_book, no_book))
     except Exception as exc:
         log.warning(f"快照记录失败(忽略): {type(exc).__name__}: {exc}")
 

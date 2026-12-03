@@ -83,6 +83,20 @@
     background: var(--card);
   }
   .header-left { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+  .header { flex-wrap: wrap; }
+  .api-health {
+    flex: 0 0 100%; display: flex; flex-wrap: wrap; align-items: center;
+    gap: 10px 20px; margin-top: 14px; padding-top: 12px;
+    border-top: 1px solid var(--border); color: var(--text-dim); font-size: 11px;
+  }
+  .api-health-item { display: inline-flex; align-items: center; gap: 6px; min-width: 0; white-space: nowrap; }
+  .api-health-text { overflow: hidden; text-overflow: ellipsis; }
+  .api-health-item::before {
+    content: ''; width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: currentColor;
+  }
+  .api-health-item.ok { color: var(--green); }
+  .api-health-item.slow { color: var(--yellow); }
+  .api-health-item.error { color: var(--red); }
   .header-market { display: flex; align-items: center; gap: 8px; }
   .header-period { font-size: 10px; color: var(--text-dim); padding-left: 8px; border-left: 1px solid var(--border); }
   .header-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
@@ -752,6 +766,8 @@
      and tighten paddings/fonts so everything fits a phone. */
   @media (max-width: 768px) {
     .header { margin: 12px 12px 0; padding: 14px; gap: 12px; flex-wrap: wrap; }
+    .api-health { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; font-size: 10px; }
+    .api-health-item { gap: 4px; justify-content: center; }
     .header-left { flex: 1; gap: 8px; }
     .header-right { gap: 10px; flex: 0 0 auto; margin-left: auto; }
     .header-meta { gap: 8px; }
@@ -867,6 +883,9 @@
          leaves no broken-image icon. -->
     <img class="avatar" id="avatar" src="/avatar.png" alt="Polymarket 账户头像"
          onerror="this.hidden = true">
+  </div>
+  <div class="api-health" id="apiHealth" role="status" aria-live="polite">
+    <span>等待检测</span>
   </div>
 </div>
 
@@ -1023,7 +1042,7 @@
     <div class="table-scroll">
       <table class="positions-table">
         <thead>
-          <tr><th>Side</th><th>Hold</th><th>Stop</th><th>Expiry</th></tr>
+          <tr><th>Side</th><th>Hold</th><th>Qty</th><th>Expiry</th></tr>
         </thead>
         <tbody id="posBody">
           <tr><td colspan="4" class="empty-row">No open positions</td></tr>
@@ -1924,6 +1943,37 @@ const MOBILE_BREAKPOINT_PX = 768;
 
 // ── WebSocket ──────────────────────────────────
 let ws = null;
+let lastHealth = [];
+let lastHealthReceived = 0;
+
+function renderApiHealth(results) {
+  const container = $('apiHealth');
+  container.replaceChildren();
+  for (const result of results) {
+    const stale = Date.now() - lastHealthReceived > 30000;
+    const expired = result.checked_at && Date.now() / 1000 - result.checked_at > 35;
+    const status = stale || expired ? 'error' : result.status;
+    const detail = stale || expired ? '状态已过期' : result.detail;
+    const item = document.createElement('span');
+    item.className = 'api-health-item ' + (['ok', 'slow', 'error'].includes(status) ? status : 'pending');
+    const name = result.name.replace(/ REST$/, '');
+    const summary = ['ok', 'slow'].includes(status) && result.latency_ms != null
+      ? `${result.latency_ms}ms`
+      : stale || expired ? '已过期' : detail.replace('（5 秒）', '').replace('连接失败', '失败');
+    const text = document.createElement('span');
+    text.className = 'api-health-text';
+    text.textContent = `${name} ${summary}`;
+    item.append(text);
+    item.title = `${result.name} · ${detail}${result.latency_ms != null ? ` ${result.latency_ms}ms` : ''} · `
+      + (result.checked_at ? `最近检测：${new Date(result.checked_at * 1000).toLocaleTimeString()}` : '等待首次检测');
+    item.setAttribute('aria-label', item.title);
+    container.append(item);
+  }
+}
+
+setInterval(() => {
+  if (lastHealth.length) renderApiHealth(lastHealth);
+}, 1000);
 
 function connect() {
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
@@ -1954,7 +2004,7 @@ const demoHistory = new URLSearchParams(window.location.search).get('demo') === 
         exit: 0.52 + profits[index] / 10,
         qty: 10,
         pnl: profits[index],
-        reason: ['TAKE_PROFIT', 'STOP_LOSS', 'SETTLE', 'FORCE_EXIT'][index % 4],
+        reason: ['VALUE_EXIT', 'RISK_EXIT', 'SETTLE'][index % 3],
         opened_at: marketEndTs - 240,
         market_end_ts: marketEndTs,
       };
@@ -1993,6 +2043,11 @@ function createDemoState() {
 }
 
 function render(d) {
+  if (Array.isArray(d.api_health)) {
+    lastHealth = d.api_health;
+    lastHealthReceived = Date.now();
+    renderApiHealth(lastHealth);
+  }
   // Total Deposits readout disabled 2026-08-01 with the whole info-row.
   // The backend still sends d.total_deposits; it's just not rendered.
   // if (d.total_deposits != null) {
@@ -2070,7 +2125,7 @@ function render(d) {
         return `<tr>
           <td class="${cls}">${arrow} ${sideLabel(p.side)}</td>
           <td>${p.hold}s</td>
-          <td>${p.stop.toFixed(3)}</td>
+          <td>${p.qty.toFixed(2)}</td>
           <td>${p.expiry}s</td>
         </tr>`;
       }).join('');
@@ -2118,6 +2173,8 @@ function escHtml(s) {
 function exitReasonLabel(reason) {
   switch (reason) {
     case 'TAKE_PROFIT': return '止盈';
+    case 'VALUE_EXIT': return '价值退出';
+    case 'RISK_EXIT': return '风控退出';
     case 'STOP_LOSS': return '止损';
     case 'FORCE_EXIT': return '到期前平仓';
     case 'SETTLE': return '到期结算';

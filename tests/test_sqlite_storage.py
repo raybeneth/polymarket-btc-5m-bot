@@ -28,9 +28,9 @@ def _pos(order_id, entry=0.6, shares=10.0):
 
 
 def test_open_close_pnl_and_stats():
-    db.insert_open(_pos("0x" + "a" * 64), "paper", 6.0, 55.0, {"f": 1})
-    db.insert_open(_pos("b"), "paper", 6.0, 55.0, {})
-    db.insert_open(_pos("c"), "paper", 6.0, 55.0, {})
+    db.insert_open(_pos("0x" + "a" * 64), "paper", 6.0)
+    db.insert_open(_pos("b"), "paper", 6.0)
+    db.insert_open(_pos("c"), "paper", 6.0)
 
     assert db.close_position("0x" + "a" * 64, 1.0, "SETTLE") == {"pnl": 4.0, "result": "WIN"}
     assert db.close_position("b", 0.0, "SETTLE") == {"pnl": -6.0, "result": "LOSS"}
@@ -64,6 +64,45 @@ def test_logs_prune_and_order():
 
 
 def test_book_snapshots_and_links():
-    db.insert_book_snapshot("c", "YES", 0.6, 0.4, None, 0.59, 0.61, 0.02, 120, None, time.time())
+    db.insert_book_snapshot("c", "YES", 0.6, 0.59, 0.61, 0.02, 120, None, time.time())
     db.prune_book_snapshots(keep=1)
     assert db.get_strategy_links() == []
+
+
+def test_existing_database_keeps_historical_values():
+    db._execute("ALTER TABLE positions ADD COLUMN combined_score REAL NULL")
+    db._execute("ALTER TABLE positions ADD COLUMN filter_scores TEXT NULL")
+    db.insert_open(_pos("historical"), "paper", 6.0)
+    db._execute("UPDATE positions SET combined_score = 55, filter_scores = ? WHERE order_id = ?",
+                ('{"direction": 70}', "historical"))
+
+    db.init_schema()
+    db.insert_open(_pos("new"), "paper", 6.0)
+    historical = db._fetchone("SELECT * FROM positions WHERE order_id = ?", ("historical",))
+    current = db._fetchone("SELECT * FROM positions WHERE order_id = ?", ("new",))
+    assert historical["combined_score"] == 55
+    assert historical["filter_scores"] == '{"direction": 70}'
+    assert current["combined_score"] is None
+    assert current["filter_scores"] is None
+    assert len(db.load_open_positions()) == 2
+    assert db.close_position("historical", 1.0, "SETTLE")["pnl"] == 4.0
+
+
+def test_market_snapshots_write_without_direction_fields(monkeypatch):
+    from types import SimpleNamespace
+    from config import Valuation
+    from utils import snapshot
+
+    now = time.time()
+    market = SimpleNamespace(market_id="market", end_timestamp=now + 120)
+    monkeypatch.setattr(snapshot.fair_value, "check", lambda *args, **kwargs: Valuation(
+        True, "test", {"p_up": 0.65, "source": "chainlink", "sigma_per_s": 0.0001}))
+    row = snapshot.build_row(market, None, None)
+    with db._snapshot_buf_lock:
+        db._snapshot_buf.clear()
+    db.queue_snapshot(row)
+    assert db.flush_snapshots() == 1
+    stored = db._fetchone("SELECT * FROM market_snapshots WHERE market_id = ?", ("market",))
+    assert stored["p_up"] == 0.65
+    assert stored["yes_ask"] is None
+    assert "dir_score" not in stored.keys()

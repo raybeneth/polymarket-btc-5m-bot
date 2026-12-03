@@ -110,14 +110,15 @@ def log_trade(record: dict[str, Any]) -> None:
 
 
 def log_position_open(order_id: str, market_id: str, side: str,
-                      entry_price: float, shares: float, score: float,
-                      mode: str) -> None:
+                      entry_price: float, shares: float,
+                      mode: str, net_edge: float) -> None:
     """Log position open to positions.log (backup)."""
     now = datetime.now(CST).strftime("%Y-%m-%d %H:%M:%S")
     line = (
         f"[{now}] 开仓 | 模式={mode} | 订单={order_id} | "
         f"市场={market_id[:16]}… | 方向={side} | "
-        f"价格={entry_price:.4f} | 数量={shares:.2f} | 评分={score:.1f}\n"
+        f"价格={entry_price:.4f} | 数量={shares:.2f} | "
+        f"净edge={net_edge:+.4f}\n"
     )
     with open(POSITION_LOG_FILE, "a", encoding="utf-8") as f:
         f.write(line)

@@ -109,9 +109,29 @@ def test_check_fails_without_start_price():
     assert not r.passed
 
 
-def test_edge_score_bounds():
-    assert fair_value.edge_score(-0.1) == 0.0
-    assert fair_value.edge_score(1.0) == 100.0
+def test_tradable_valuation_requires_chainlink_and_vol_history():
+    now = time.time()
+    end = int(now) + 100
+    start = end - 300
+    btc_price._price_history.extend([(start, 80_000.0), (now - 1, 80_100.0)])
+    btc_price._latest_price = 80_100.0
+    assert not fair_value.check(end, "YES", 0.5, now, require_tradable=True).passed
+    chainlink_price._ingest([(start, 80_000.0), (now - 1, 80_100.0)])
+    assert not fair_value.check(end, "YES", 0.5, now, require_tradable=True).passed
+    chainlink_price._price_history.clear()
+    chainlink_price._latest_ts = 0.0
+    chainlink_price._ingest([(start, 80_000.0)] + [
+        (now - 100 + second, 80_000 + second) for second in range(100)])
+    assert fair_value.check(end, "YES", 0.5, now, require_tradable=True).passed
+    chainlink_price._latest_ts = now - 20
+    assert not fair_value.check(end, "YES", 0.5, now, require_tradable=True).passed
+
+
+def test_live_settlement_does_not_guess_after_timeout(live_settle):
+    om, add, closed, outcome = live_settle
+    add(time.time() - 500)
+    _run(om.resolve_expired_positions(session=object()))
+    assert closed == {}
 
 
 # ── Paper settlement source order ────────────────────────────────────────
@@ -172,14 +192,14 @@ def test_settle_waits_while_unresolved(paper_settle):
     assert closed == {}
 
 
-def test_settle_falls_back_to_chainlink_after_wait(paper_settle):
+def test_settle_keeps_waiting_for_official_outcome(paper_settle):
     om, add, closed, outcome = paper_settle
     end = time.time() - 500
     chainlink_price._price_history.extend([(end - 301, 100.0), (end - 1, 99.0)])  # DOWN
     btc_price._price_history.extend([(end - 300, 100.0), (end, 101.0)])           # UP
     add(end, side="NO")
     _run(om.resolve_expired_positions(session=object()))
-    assert closed == {"m": 1.0}
+    assert closed == {}
 
 
 # ── Live settlement bookkeeping ──────────────────────────────────────────
@@ -208,8 +228,3 @@ def test_live_settle_waits_while_unresolved(live_settle):
     add(time.time() - 20)
     _run(om.resolve_expired_positions(session=object()))
     assert closed == {}
-
-
-def test_fair_value_gate_is_default():
-    import config
-    assert config.FAIR_VALUE_MODE == "gate"

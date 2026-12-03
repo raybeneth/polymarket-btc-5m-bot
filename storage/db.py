@@ -13,7 +13,6 @@ process read the same file while the bot writes.
 
 Timestamps are stored as unix seconds (REAL, UTC).
 """
-import json
 import logging
 import os
 import sqlite3
@@ -74,24 +73,22 @@ def init_schema() -> None:
     log.info(f"SQLite 表已就绪 ({SQLITE_PATH})")
 
 
-def insert_open(pos: OpenPosition, mode: str, usd_size: float,
-                 combined_score: float, filter_scores: dict) -> None:
+def insert_open(pos: OpenPosition, mode: str, usd_size: float) -> None:
     """Insert a new OPEN position row."""
     _execute(
         """
         INSERT INTO positions
             (order_id, market_id, token_id, side, mode, status,
-             entry_price, shares, usd_size, combined_score, filter_scores,
+             entry_price, shares, usd_size,
              opened_at, market_end_ts)
         VALUES
             (?, ?, ?, ?, ?, 'OPEN',
-             ?, ?, ?, ?, ?,
+             ?, ?, ?,
              ?, ?)
         """,
         (
             pos.order_id, pos.market_id, pos.token_id, pos.side, mode,
-            pos.entry_price, pos.shares, usd_size, combined_score,
-            json.dumps(filter_scores),
+            pos.entry_price, pos.shares, usd_size,
             pos.opened_at, pos.market_end_ts or None,
         ),
     )
@@ -217,7 +214,6 @@ def prune_logs(keep: int = 5000) -> None:
 
 
 def insert_book_snapshot(order_id: str, side: str, entry_price: float,
-                          stop_price: Optional[float], tp_price: Optional[float],
                           best_bid: Optional[float], best_ask: Optional[float],
                           spread: Optional[float], secs_to_expiry: Optional[int],
                           triggered: Optional[str], ts: float) -> None:
@@ -227,11 +223,11 @@ def insert_book_snapshot(order_id: str, side: str, entry_price: float,
     _execute(
         """
         INSERT INTO position_book_snapshots
-            (order_id, side, entry_price, stop_price, tp_price,
+            (order_id, side, entry_price,
              best_bid, best_ask, spread, secs_to_expiry, triggered, ts)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
-        (order_id, side, entry_price, stop_price, tp_price,
+        (order_id, side, entry_price,
          best_bid, best_ask, spread, secs_to_expiry, triggered, ts),
     )
 
@@ -298,7 +294,6 @@ _SNAPSHOT_COLS = (
     'yes_bids', 'yes_asks', 'no_bids', 'no_asks', 'tick_size',
     'price_source', 'cl_now', 'cl_start', 'cl_age', 'ex_now', 'ex_start',
     'sigma_per_s', 'z', 'p_up', 'edge_yes', 'edge_no',
-    'dir_score', 'mom_score', 'consistency',
 )
 _SNAPSHOT_BUF_MAX = 5000
 _snapshot_buf: list = []
