@@ -82,10 +82,13 @@
     border-radius: 14px;
     background: var(--card);
   }
-  .header-left { display: flex; align-items: center; gap: 16px; }
+  .header-left { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+  .header-market { display: flex; align-items: center; gap: 8px; }
+  .header-period { font-size: 10px; color: var(--text-dim); padding-left: 8px; border-left: 1px solid var(--border); }
+  .header-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
   .logo {
-    font-size: 16px;
-    font-weight: 700;
+    font-size: 12px;
+    font-weight: 600;
     color: var(--text);        /* white wordmark, like the reference */
     letter-spacing: -0.2px;
   }
@@ -106,11 +109,11 @@
   .header-right {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 16px;
     color: var(--text-dim);
     font-size: 11px;
   }
-  .btc-price { font-size: 17px; font-weight: 700; color: var(--text); }
+  .btc-price { font-size: 26px; font-weight: 600; line-height: 1.15; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; color: var(--text); }
   .conn-dot {
     display: inline-block;
     width: 8px; height: 8px;
@@ -123,8 +126,6 @@
   /* The "15M AI BOT" jump button (.btn-15m) was removed 2026-08-01 along with
      its markup — nothing references it any more, so the rules are gone too. */
 
-  /* BTC price + WS status, now in the header's LEFT group. The dim/small type
-     comes from .header-right by default, so it's restated here. */
   .header-status, .ws-status {
     display: flex;
     align-items: center;
@@ -691,7 +692,6 @@
     letter-spacing: 0;
     line-height: 1.3;
     padding-bottom: 2px;
-    border-bottom: 1px solid currentColor;   /* thin underline under the PnL figure */
   }
   .pnl-reason {
     margin-top: 4px;
@@ -702,12 +702,16 @@
     line-height: 1.3;
   }
   .positions-table td { vertical-align: middle; padding-top: 14px; padding-bottom: 14px; }
-  /* Position History only: smaller type; Market column shows the 5-min window. */
   .position-history-section .positions-table th { font-size: 10px; }
   .position-history-section .positions-table td { font-size: 11px; }
-  .position-history-section .pnl-main { font-size: 13px; }
+  .position-history-section .pnl-main { font-size: inherit; }
   .position-history-section .pnl-reason { font-size: 10px; }
-  .position-history-section .market-cell { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .position-history-section .market-cell { margin-top: 4px; color: var(--text-dim); font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .position-history-section .market-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+  .position-history-section .market-link:hover,
+  .position-history-section .market-link:focus-visible { color: var(--text); }
+  .position-history-section .execution-cell { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .position-history-section .shares-detail { margin-top: 4px; color: var(--text-dim); font-size: 10px; }
   /* Fixed height showing ~6 rows; the rest scrolls. Header stays sticky. */
   .history-container { height: 280px; overflow-y: auto; }
   .history-container thead th { position: sticky; top: 0; z-index: 1; }
@@ -747,28 +751,12 @@
      Stack the 50/50 grids, let wide tables scroll horizontally,
      and tighten paddings/fonts so everything fits a phone. */
   @media (max-width: 768px) {
-    /* Header becomes TWO rows on mobile:
-         row 1 — logo, mode badge, ws status ......... avatar (pinned right)
-         row 2 — BTC price (full width, on its own)
-       .header-left is itself a wrapping flex container, so giving .header-status
-       flex-basis:100% forces it onto a new line WITHIN the left group; the
-       avatar stays beside row 1 because it lives in .header-right, a sibling.
-       Explicit `order` is what keeps ws-status up on row 1 — without it the
-       price's 100% basis would push ws-status down to a third row, since it
-       follows .header-status in DOM order. */
-    .header { margin: 12px 12px 0; padding: 12px 14px; flex-wrap: wrap; gap: 8px 12px; }
-    .header-left { flex: 1; flex-wrap: wrap; gap: 6px 12px; min-width: 0; }
-    .header-right { gap: 14px; flex: 0 0 auto; }
-    .header-left .logo        { order: 1; }
-    .header-left .mode-badge  { order: 2; }
-    .header-left .ws-status   { order: 3; }
-    .header-left .header-status {
-      order: 4;
-      flex: 0 0 100%;
-    }
-    .logo { font-size: 14px; }
-    .btc-price { font-size: 16px; }
-    .avatar { width: 30px; height: 30px; }
+    .header { margin: 12px 12px 0; padding: 14px; gap: 12px; flex-wrap: wrap; }
+    .header-left { flex: 1; gap: 8px; }
+    .header-right { gap: 10px; flex: 0 0 auto; margin-left: auto; }
+    .header-meta { gap: 8px; }
+    .btc-price { font-size: 22px; }
+    .avatar { width: 28px; height: 28px; }
 
     /* Modal: near-fullscreen sheet instead of a centered card */
     .modal-overlay { padding: 12px; }
@@ -856,23 +844,24 @@
 
 <!-- Header -->
 <div class="header">
-  <!-- 2026-08-01: BTC price + connection status moved into the LEFT group
-       (they used to sit on the right alongside a "15M AI BOT" jump button,
-       which was removed). The right group now holds only the Polymarket
-       account avatar, served from the repo root as a static file. -->
   <div class="header-left">
-    <span class="logo">PolymarketGo</span>
-    <span class="mode-badge" id="mode">PAPER</span>
+    <div class="header-market">
+      <span class="logo">SPOT BTC/USD</span>
+      <span class="header-period">5 MIN</span>
+    </div>
     <div class="header-status">
       <span class="conn-dot off" id="btcDot"></span>
       <span class="btc-price" id="btcPrice">--</span>
     </div>
-    <div class="ws-status">
-      <span class="conn-dot off" id="wsDot"></span>
-      <span id="wsLabel">disconnected</span>
-    </div>
   </div>
   <div class="header-right">
+    <div class="header-meta">
+      <span class="mode-badge" id="mode">PAPER</span>
+      <div class="ws-status">
+        <span class="conn-dot off" id="wsDot"></span>
+        <span id="wsLabel">disconnected</span>
+      </div>
+    </div>
     <!-- Static file: pol-profile-pic.png in the repo root, served by
          web/server.py at /avatar.png. onerror hides it so a missing file
          leaves no broken-image icon. -->
@@ -1053,8 +1042,7 @@
     <div class="history-container" id="historyContainer">
       <table class="positions-table">
         <thead>
-          <!-- Entry / Exit / Qty / Order columns removed 2026-08-01 (not worth the width) -->
-          <tr><th>Market</th><th>Side</th><th class="th-right">PnL / Reason</th></tr>
+          <tr><th>Side / Market</th><th>Entry / Exit</th><th class="th-right">PnL / Reason</th></tr>
         </thead>
         <tbody id="histBody">
           <tr><td colspan="3" class="empty-row">No closed positions yet</td></tr>
@@ -1955,6 +1943,55 @@ function connect() {
 }
 
 // ── Render ─────────────────────────────────────
+const demoHistory = new URLSearchParams(window.location.search).get('demo') === '1'
+  ? Array.from({ length: 12 }, (_, index) => {
+      const marketEndTs = Math.floor(Date.now() / 300000) * 300
+        - (index < 6 ? index * 300 : (index - 5) * 86400);
+      const profits = [2.45, -1.2, 0.875, 3.1, -2.35, 0, -0.65, 1.78, 4.2, -1.05, 0.42, 2.16];
+      return {
+        side: index % 2 === 0 ? 'YES' : 'NO',
+        entry: 0.52,
+        exit: 0.52 + profits[index] / 10,
+        qty: 10,
+        pnl: profits[index],
+        reason: ['TAKE_PROFIT', 'STOP_LOSS', 'SETTLE', 'FORCE_EXIT'][index % 4],
+        opened_at: marketEndTs - 240,
+        market_end_ts: marketEndTs,
+      };
+    })
+  : null;
+
+function createDemoState() {
+  const now = Math.floor(Date.now() / 1000);
+  const dayStart = Math.floor(now / 86400) * 86400;
+  const summarize = rows => ({
+    trades: rows.length,
+    wins: rows.filter(row => row.pnl > 0).length,
+    losses: rows.filter(row => row.pnl <= 0).length,
+    pnl: Number(rows.reduce((total, row) => total + row.pnl, 0).toFixed(4)),
+  });
+  const allTime = summarize(demoHistory);
+  const chronological = [...demoHistory].reverse();
+  let cumulativePnl = 0;
+  const series = [{ t: chronological[0].opened_at, v: 0 }];
+  for (const row of chronological) {
+    cumulativePnl = Number((cumulativePnl + row.pnl).toFixed(4));
+    series.push({ t: row.market_end_ts, v: cumulativePnl });
+  }
+  series.push({ t: now + 1, v: cumulativePnl });
+  return {
+    btc_price: 97342.68,
+    btc_connected: true,
+    paper_trading: true,
+    account_balance: 1000 + allTime.pnl,
+    today: summarize(demoHistory.filter(row => row.market_end_ts >= dayStart)),
+    all_time: allTime,
+    history: demoHistory,
+    pnl_series: series,
+    pnl_series_stale: false,
+  };
+}
+
 function render(d) {
   // Total Deposits readout disabled 2026-08-01 with the whole info-row.
   // The backend still sends d.total_deposits; it's just not rendered.
@@ -1981,7 +2018,7 @@ function render(d) {
   // Trading mode
   const modeEl = $('mode');
   if (modeEl && d.paper_trading != null) {
-    modeEl.textContent = d.paper_trading ? 'PAPER' : 'LIVE';
+    modeEl.textContent = demoHistory ? 'DEMO' : (d.paper_trading ? 'PAPER' : 'LIVE');
     modeEl.className = 'mode-badge' + (d.paper_trading ? '' : ' live');
   }
 
@@ -2040,7 +2077,7 @@ function render(d) {
      ═══ end ═════════════════════════════════════════════════════════════ */
 
   // Position history
-  $('histCount').textContent = history.length;
+  $('histCount').textContent = demoHistory ? `${history.length} · DEMO` : history.length;
   const histBody = $('histBody');
   if (history.length === 0) {
     histBody.innerHTML = '<tr><td colspan="3" class="empty-row">No closed positions yet</td></tr>';
@@ -2051,19 +2088,20 @@ function render(d) {
       const cls = h.side === 'YES' ? 'side-yes' : 'side-no';
       const arrow = h.side === 'YES' ? '&#9650;' : '&#9660;';
       const pnlCls = h.pnl >= 0 ? 'positive' : 'negative';
-      // Entry / Exit / Qty / Order cells removed 2026-08-01 — keep in sync with
-      // the <thead> and the empty-row colspan above (6 columns).
-      // Market = the 5-min window this trade belonged to (local time). Falls back
-      // to the window containing opened_at when market_end_ts wasn't stored.
       const endTs = h.market_end_ts > 0 ? h.market_end_ts : (Math.floor(h.opened_at / 300) + 1) * 300;
-      const fmtT = t => new Date(t * 1000).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
-      const win = fmtT(endTs - 300) + '-' + fmtT(endTs);
+      const marketTs = Math.floor(endTs - 300);
       return `<tr>
-        <td class="market-cell">${win}</td>
-        <td class="${cls}">${arrow} ${sideLabel(h.side)}</td>
+        <td>
+          <div class="${cls}">${arrow} ${sideLabel(h.side)}</div>
+          <div class="market-cell"><a class="market-link" href="https://polymarket.com/event/btc-updown-5m-${marketTs}" target="_blank" rel="noopener noreferrer" title="在 Polymarket 查看市场">${marketTs}</a></div>
+        </td>
+        <td class="execution-cell">
+          <div>${Number.isFinite(h.entry) ? h.entry.toFixed(3) : '--'} → ${Number.isFinite(h.exit) ? h.exit.toFixed(3) : '--'}</div>
+          <div class="shares-detail">${Number.isFinite(h.qty) ? h.qty.toLocaleString('en-US', { maximumFractionDigits: 4 }) : '--'} shares</div>
+        </td>
         <td class="pnl-cell">
           <div class="pnl-main ${pnlCls}">${h.pnl >= 0 ? '+' : ''}${h.pnl.toFixed(4)}</div>
-          <div class="pnl-reason">${h.reason || ''}</div>
+          <div class="pnl-reason">${escHtml(exitReasonLabel(h.reason))}</div>
         </td>
       </tr>`;
     }).join('');
@@ -2075,6 +2113,16 @@ function render(d) {
 
 function escHtml(s) {
   return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function exitReasonLabel(reason) {
+  switch (reason) {
+    case 'TAKE_PROFIT': return '止盈';
+    case 'STOP_LOSS': return '止损';
+    case 'FORCE_EXIT': return '到期前平仓';
+    case 'SETTLE': return '到期结算';
+    default: return reason || '';
+  }
 }
 
 // Display label only — internal side values stay YES/NO (drive color classes,
@@ -2152,6 +2200,11 @@ function _updateTradingToggleBtn() {
 }
 
 function openPauseModal() {
+  if (demoHistory) {
+    _tradingPaused = !_tradingPaused;
+    _updateTradingToggleBtn();
+    return;
+  }
   $('pauseModalTitle').textContent = _tradingPaused ? 'Start' : 'Stop';
   $('pauseModalInput').value = '';
   $('pauseModalError').textContent = '';
@@ -2165,6 +2218,7 @@ $('pauseModalClose').addEventListener('click', closePauseModal);
 pauseModal.addEventListener('click', e => { if (e.target === pauseModal) closePauseModal(); });
 
 async function submitPauseToggle() {
+  if (demoHistory) return;
   const password = $('pauseModalInput').value;
   const errEl = $('pauseModalError');
   errEl.textContent = '';
@@ -2207,7 +2261,19 @@ document.querySelectorAll('.section-header').forEach(h => {
   });
 });
 
-connect();
+if (demoHistory) {
+  const demoState = createDemoState();
+  $('wsDot').className = 'conn-dot on';
+  $('wsLabel').textContent = '模拟数据';
+  render(demoState);
+  setInterval(() => {
+    demoState.btc_price = Number((97342.68 + Math.sin(Date.now() / 8000) * 24).toFixed(2));
+    const btcText = '$' + demoState.btc_price.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    _setOdometerText($('btcPrice'), btcText);
+  }, 2000);
+} else {
+  connect();
+}
 
 /* ═══ DISABLED 2026-08-01: UTC clock (1s setInterval) ══════════════════════
    Restore together with the whole commented-out .info-row block (markup + CSS).
