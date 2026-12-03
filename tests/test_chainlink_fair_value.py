@@ -35,6 +35,24 @@ def test_missing_feed_reason_is_explicit():
     assert "infs" not in result.reason
 
 
+def test_server_response_diagnostics_show_status_and_reason():
+    summary = chainlink_price._message_shape({
+        "statusCode": 400, "body": {"message": "Invalid subscription"}})
+    assert "statusCode=400" in summary
+    assert "Invalid subscription" in summary
+    assert "\n" not in summary
+
+
+def test_server_response_diagnostics_bound_and_redact_body():
+    key = "0x" + "a" * 64
+    summary = chainlink_price._message_shape({
+        "statusCode": 403, "body": {"private_key": key, "secret": "sensitive-value",
+                                   "message": "x" * 1000}})
+    assert key not in summary
+    assert "sensitive-value" not in summary
+    assert len(summary) < 600
+
+
 @pytest.mark.parametrize("raw", [None, "PONG", '{"error":"subscription rejected"}'])
 def test_silent_or_nonprice_connection_times_out(monkeypatch, caplog, raw):
     original_sleep = asyncio.sleep

@@ -24,6 +24,7 @@ import asyncio
 import json
 import logging
 import math
+import re
 import time
 from contextlib import suppress
 import urllib.request
@@ -59,6 +60,17 @@ def diagnostics() -> str:
 def _message_shape(msg) -> str:
     if not isinstance(msg, dict):
         return type(msg).__name__
+    if "statusCode" in msg:
+        body = json.dumps(msg.get("body"), ensure_ascii=False)
+        body = re.sub(r"0x[0-9a-fA-F]{64}\b", "[已隐藏密钥格式内容]", body)
+        body = re.sub(r"(?i)(bearer\s+)[^\s\"\\]+", r"\1[已隐藏]", body)
+        body = re.sub(
+            r'(?i)((?:private_key|password|secret|api_key|authorization)[\\"\s:=]+)[^,}\s]+',
+            r'\1[已隐藏]', body,
+        )
+        body = " ".join(body.split())[:500]
+        status = str(msg["statusCode"])[:20]
+        return f"服务端响应 statusCode={status} body={body}"
     payload = msg.get("payload")
     keys = sorted(str(key)[:40] for key in msg)[:10]
     payload_keys = sorted(str(key)[:40] for key in payload)[:10] if isinstance(payload, dict) else []
@@ -211,6 +223,15 @@ async def _run_feed() -> None:
                         _last_message_shape = "非JSON消息"
                         continue
                     _last_message_shape = _message_shape(msg)
+                    if isinstance(msg, dict) and "statusCode" in msg:
+                        from utils.logger import log_entry_check
+                        log_entry_check("Chainlink", "server_response", _last_message_shape)
+                        try:
+                            rejected = int(msg["statusCode"]) >= 400
+                        except (ValueError, TypeError):
+                            rejected = False
+                        if rejected:
+                            log.warning("Chainlink RTDS %s", _last_message_shape)
                     points = _parse(msg)
                     if points:
                         previous_ts = _latest_ts
