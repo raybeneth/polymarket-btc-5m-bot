@@ -14,7 +14,7 @@ load_dotenv()
 # ──────────────────────────────────────────────
 # CREDENTIALS
 # ──────────────────────────────────────────────
-# PRIVATE_KEY is the only credential needed — execution/order_manager.py's
+# PRIVATE_KEY authenticates trading — execution/order_manager.py's
 # AsyncSecureClient (polymarket-client) derives its own L2 API auth from it,
 # and auto-detects the wallet type (EOA / proxy / Gnosis Safe / deposit
 # wallet) on-chain. No separate CLOB_API_KEY/SECRET/PASSPHRASE or
@@ -92,15 +92,16 @@ SQLITE_PATH: str = os.getenv("SQLITE_PATH", "polymarket_bot.db")
 BTC_PRICE_SOURCE: str = os.getenv("BTC_PRICE_SOURCE", "binance").lower()
 
 # Chainlink BTC/USD — the price Polymarket's BTC 5m markets actually resolve
-# on, streamed from Polymarket's public Real-Time Data Socket.
+# on, streamed from authenticated PolyBolt through the SDK.
 # Used for the window-start reference and fair-value model.
-CHAINLINK_RTDS_URL: str = os.getenv("CHAINLINK_RTDS_URL", "wss://ws-live-data.polymarket.com")
-CHAINLINK_SYMBOL: str = os.getenv("CHAINLINK_SYMBOL", "btc/usd")
+CHAINLINK_API_KEY: str = os.getenv("CHAINLINK_API_KEY", "").strip()
+CHAINLINK_SYMBOL: str = "btcusd"
 
 # Master proxy switch. When True (default), feeds use the system HTTP_PROXY/
 # HTTPS_PROXY env vars if set (needed when Polymarket's CLOB returns HTTP 403
 # for this server's IP). When False, ALL feeds connect directly and ignore
-# HTTP_PROXY/HTTPS_PROXY entirely, even if configured in the environment.
+# HTTP_PROXY/HTTPS_PROXY for the project's direct feed connections.
+# PolyBolt uses the SDK's transport and system proxy handling independently.
 PROXY_ENABLED: bool = os.getenv("PROXY_ENABLED", "true").lower() == "true"
 
 # Local file backup of trade/position records (SQLite is the source of truth

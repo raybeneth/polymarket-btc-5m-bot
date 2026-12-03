@@ -1,4 +1,4 @@
-"""Chainlink RTDS parsing, fair-value math, and paper settlement source order."""
+"""Chainlink PolyBolt parsing, fair-value math, and settlement source order."""
 import asyncio
 import math
 import time
@@ -19,12 +19,20 @@ def _clean_feeds(monkeypatch):
     fair_value._start_cache.clear()
 
 
-# ── RTDS parsing ─────────────────────────────────────────────────────────
+# ── PolyBolt parsing ─────────────────────────────────────────────────────
 
-def test_parse_update_ms_timestamp():
-    msg = {"topic": "crypto_prices_chainlink", "type": "update",
-           "payload": {"symbol": "btc/usd", "timestamp": 1_760_000_000_123, "value": 83050.5}}
-    assert chainlink_price._parse(msg) == [(1_760_000_000.123, 83050.5)]
+def _event(timestamp=1_760_000_000.123, value="83050.5", source="chainlink", **extra):
+    from datetime import datetime, timezone
+    from decimal import Decimal
+    from types import SimpleNamespace
+    payload = SimpleNamespace(symbol="btcusd", source=source,
+                              timestamp=datetime.fromtimestamp(timestamp, timezone.utc),
+                              value=Decimal(value))
+    return SimpleNamespace(topic="prices.crypto", type="update", payload=payload, **extra)
+
+
+def test_parse_update_datetime_decimal():
+    assert chainlink_price._parse(_event()) == [(1_760_000_000.123, 83050.5)]
 
 
 def test_missing_feed_reason_is_explicit():
@@ -32,68 +40,107 @@ def test_missing_feed_reason_is_explicit():
     assert not result.passed
     assert "尚未收到Chainlink有效价格" in result.reason
     assert "有效价格=" in result.reason
-    assert "infs" not in result.reason
 
 
-def test_server_response_diagnostics_show_status_and_reason():
-    summary = chainlink_price._message_shape({
-        "statusCode": 400, "body": {"message": "Invalid subscription"}})
-    assert "statusCode=400" in summary
-    assert "Invalid subscription" in summary
+@pytest.mark.parametrize("source", ["binance", "pyth", None])
+def test_wrong_source_rejected(source):
+    with pytest.raises(ValueError, match="非 Chainlink"):
+        chainlink_price._parse(_event(source=source))
+
+
+def test_dropped_prices_rejected():
+    with pytest.raises(ValueError, match="丢失"):
+        chainlink_price._parse(_event(dropped=1))
+
+
+def test_snapshot_sorted_and_other_symbols_ignored():
+    event = _event()
+    event.type = "subscribe"
+    event.payload.data = [_event(2000, "2").payload, _event(1000, "1").payload]
+    assert chainlink_price._parse(event) == [(1000, 1), (2000, 2)]
+    event.payload.symbol = "ethusd"
+    assert chainlink_price._parse(event) == []
+    assert chainlink_price._parse("PONG") == []
+
+
+def test_error_redacts_credentials(monkeypatch):
+    monkeypatch.setattr(chainlink_price, "CHAINLINK_API_KEY", "provider-key")
+    summary = chainlink_price._safe_error(ValueError(
+        'provider-key secret="sensitive" accessToken="token"\n' + "x" * 1000))
+    assert "provider-key" not in summary
+    assert "sensitive" not in summary
+    assert '"token"' not in summary
     assert "\n" not in summary
+    assert len(summary) < 500
 
 
-def test_server_response_diagnostics_bound_and_redact_body():
-    key = "0x" + "a" * 64
-    summary = chainlink_price._message_shape({
-        "statusCode": 403, "body": {"private_key": key, "secret": "sensitive-value",
-                                   "message": "x" * 1000}})
-    assert key not in summary
-    assert "sensitive-value" not in summary
-    assert len(summary) < 600
-
-
-@pytest.mark.parametrize("raw", [None, "PONG", '{"error":"subscription rejected"}'])
-def test_silent_or_nonprice_connection_times_out(monkeypatch, caplog, raw):
+@pytest.mark.parametrize("kind", ["silent", "old", "fresh"])
+def test_stream_watchdog_and_cleanup(monkeypatch, caplog, kind):
     original_sleep = asyncio.sleep
+    closed = []
+    specs = []
 
-    class Socket:
+    class Stream:
         async def __aenter__(self):
             return self
 
         async def __aexit__(self, *args):
-            pass
+            closed.append("stream")
 
-        async def send(self, message):
-            pass
+        def __aiter__(self):
+            return self
 
-        async def recv(self):
-            await original_sleep(0.002 if raw is not None else 1)
-            return raw
+        async def __anext__(self):
+            await original_sleep(1 if kind == "silent" else 0.002)
+            if kind == "fresh" and chainlink_price._prices_received:
+                raise asyncio.CancelledError
+            return _event(time.time() - 1 if kind == "fresh" else 1000)
 
-    async def stop_on_reconnect(delay):
+    class Client:
+        async def subscribe(self, spec):
+            specs.append(spec)
+            return Stream()
+
+        async def close(self):
+            closed.append("client")
+
+    async def create():
+        return Client()
+
+    async def stop(delay):
         raise asyncio.CancelledError
 
-    monkeypatch.setattr(chainlink_price, "PROXY_ENABLED", False)
+    monkeypatch.setattr(chainlink_price, "CHAINLINK_API_KEY", "provider-key")
+    monkeypatch.setattr(chainlink_price, "PRIVATE_KEY", "0x" + "1" * 64)
+    monkeypatch.setattr(chainlink_price, "_create_client", create)
     monkeypatch.setattr(chainlink_price, "_PRICE_TIMEOUT", 0.02)
-    monkeypatch.setattr(chainlink_price.websockets, "connect", lambda *args, **kwargs: Socket())
-    monkeypatch.setattr(chainlink_price.asyncio, "sleep", stop_on_reconnect)
+    monkeypatch.setattr(chainlink_price.asyncio, "sleep", stop)
     with pytest.raises(asyncio.CancelledError):
         asyncio.run(chainlink_price._run_feed())
-    assert "无新鲜有效报价" in caplog.text
-    assert "有效价格=0" in caplog.text
+    assert specs[0].provider == "chainlink"
+    assert list(specs[0].symbols) == ["btcusd"]
+    assert specs[0].provider_api_key == "provider-key"
+    assert closed == ["stream", "client"]
     assert not chainlink_price.is_connected()
+    if kind == "fresh":
+        assert chainlink_price.get_latest() is not None
+    else:
+        assert "无新鲜有效报价" in caplog.text
 
 
-def test_parse_snapshot_sorted_and_other_symbols_ignored():
-    snap = {"topic": "crypto_prices_chainlink",
-            "payload": {"symbol": "btc/usd", "data": [
-                {"timestamp": 2_000, "value": 2.0}, {"timestamp": 1_000, "value": 1.0}]}}
-    assert chainlink_price._parse(snap) == [(1_000.0, 1.0), (2_000.0, 2.0)]
-    eth = {"topic": "crypto_prices_chainlink", "payload": {"symbol": "eth/usd", "timestamp": 1, "value": 1}}
-    assert chainlink_price._parse(eth) == []
-    assert chainlink_price._parse({"topic": "activity", "payload": {}}) == []
-    assert chainlink_price._parse("PONG") == []
+def test_missing_key_does_not_connect(monkeypatch, caplog):
+    async def forbidden():
+        pytest.fail("must not connect without provider key")
+
+    async def stop(delay):
+        raise asyncio.CancelledError
+
+    monkeypatch.setattr(chainlink_price, "CHAINLINK_API_KEY", "")
+    monkeypatch.setattr(chainlink_price, "_create_client", forbidden)
+    monkeypatch.setattr(chainlink_price.asyncio, "sleep", stop)
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(chainlink_price._run_feed())
+    assert "缺少 CHAINLINK_API_KEY" in caplog.text
 
 
 def test_price_at_uses_last_sample_at_or_before_boundary():

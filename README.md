@@ -8,6 +8,26 @@
 
 本文按当前代码说明开仓前的检查。数值为代码默认值，支持环境变量覆盖的项目以运行时配置为准。
 
+## Chainlink 行情接入
+
+旧 RTDS 价格接口已退役，返回 HTTP 风格的 `statusCode=400` 并要求迁移。
+当前通过 `polymarket-client` 的认证订阅连接 PolyBolt
+（`wss://ws-live-v2.polymarket.com/ws`），使用 `btcusd`、`provider="chainlink"`。
+SDK 负责认证续期、心跳和重新订阅；代码接收历史快照及实时价格，并校验来源。
+
+部署时更新依赖（`pip install -r requirements.txt`；Docker 部署需重建镜像），
+在 `.env` 中配置有效的 `PRIVATE_KEY` 和 `CHAINLINK_API_KEY` 后重启。
+Chainlink API Key 是供应商密钥，不是 Polymarket 的交易 API Key；
+获取及发送要求见[官方说明](https://docs.polymarket.com/api-reference/live-data/overview#send-your-chainlink-api-key)。
+模拟交易同样需要这两项才能订阅参考价格。私钥仅用于行情认证，行情客户端禁用钱包初始化。
+项目固定使用已适配的 SDK `1.0.0rc1`，升级时需同时验证交易接口。
+旧 `CHAINLINK_RTDS_URL` 和 `CHAINLINK_SYMBOL` 环境变量不再使用，可从部署配置删除。
+
+Bot Log 会显示缺少凭据、认证或订阅错误、报价恢复状态；连续 30 秒无新鲜报价会重建订阅。
+正常报价提示按 CHECK 规则节流。来源错误、历史数据或转发旧值不会刷新报价有效期。
+数据仍需通过 10 秒新鲜度、窗口起始价和波动率样本检查才能开仓，不会改用交易所价格授权交易。
+PolyBolt 网络连接由 SDK 管理，不受 `PROXY_ENABLED` 开关控制；需要直连时应移除进程的系统代理设置。
+
 ## 开仓前检查清单
 
 下面按流程分组列出条件，不是五个评分过滤器。任一必要条件不满足，就不会完成本次开仓；出现信号不代表已经通过后续风控或成交。
