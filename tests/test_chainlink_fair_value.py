@@ -27,6 +27,46 @@ def test_parse_update_ms_timestamp():
     assert chainlink_price._parse(msg) == [(1_760_000_000.123, 83050.5)]
 
 
+def test_missing_feed_reason_is_explicit():
+    result = fair_value.check(time.time() + 100, "YES", 0.5, require_tradable=True)
+    assert not result.passed
+    assert "尚未收到Chainlink有效价格" in result.reason
+    assert "有效价格=" in result.reason
+    assert "infs" not in result.reason
+
+
+@pytest.mark.parametrize("raw", [None, "PONG", '{"error":"subscription rejected"}'])
+def test_silent_or_nonprice_connection_times_out(monkeypatch, caplog, raw):
+    original_sleep = asyncio.sleep
+
+    class Socket:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            pass
+
+        async def send(self, message):
+            pass
+
+        async def recv(self):
+            await original_sleep(0.002 if raw is not None else 1)
+            return raw
+
+    async def stop_on_reconnect(delay):
+        raise asyncio.CancelledError
+
+    monkeypatch.setattr(chainlink_price, "PROXY_ENABLED", False)
+    monkeypatch.setattr(chainlink_price, "_PRICE_TIMEOUT", 0.02)
+    monkeypatch.setattr(chainlink_price.websockets, "connect", lambda *args, **kwargs: Socket())
+    monkeypatch.setattr(chainlink_price.asyncio, "sleep", stop_on_reconnect)
+    with pytest.raises(asyncio.CancelledError):
+        asyncio.run(chainlink_price._run_feed())
+    assert "无新鲜有效报价" in caplog.text
+    assert "有效价格=0" in caplog.text
+    assert not chainlink_price.is_connected()
+
+
 def test_parse_snapshot_sorted_and_other_symbols_ignored():
     snap = {"topic": "crypto_prices_chainlink",
             "payload": {"symbol": "btc/usd", "data": [

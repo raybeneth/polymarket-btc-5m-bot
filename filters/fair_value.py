@@ -111,8 +111,16 @@ def check(market_end_ts: float, side: str, ask: float, now: Optional[float] = No
 
     source, start, px_now = _pick_source(window_start)
     if require_tradable and (source != "chainlink" or remaining <= 0):
-        return Valuation(False, "交易估值未就绪：Chainlink过期/缺少窗口起始价或市场已到期 "
-                         f"(行情年龄={chainlink_price.get_latest_age():.1f}s，上限={_CHAINLINK_MAX_AGE:.0f}s)")
+        age = chainlink_price.get_latest_age()
+        if remaining <= 0:
+            reason = "市场已到期"
+        elif not math.isfinite(age):
+            reason = f"尚未收到Chainlink有效价格；{chainlink_price.diagnostics()}"
+        elif age > _CHAINLINK_MAX_AGE:
+            reason = f"Chainlink行情过期：{age:.1f}s > {_CHAINLINK_MAX_AGE:.0f}s；{chainlink_price.diagnostics()}"
+        else:
+            reason = f"缺少本轮Chainlink窗口起始价（窗口={window_start}），等待历史数据或下一轮市场"
+        return Valuation(False, f"交易估值未就绪：{reason}")
     if (start is None or px_now is None or not math.isfinite(start)
             or not math.isfinite(px_now) or start <= 0 or px_now <= 0):
         return Valuation(
