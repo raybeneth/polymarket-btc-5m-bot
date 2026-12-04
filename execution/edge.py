@@ -8,9 +8,10 @@ from typing import Optional
 from config import (
     EDGE_MAX_BOOK_AGE_SECONDS, EDGE_MIN_ENTRY_REMAINING,
     EDGE_TRADE_BUDGET_USD, EDGE_EXIT_MARGIN, FAIR_VALUE_MIN_EDGE,
-    FEE_PER_SHARE, SPREAD_MAX_ALLOWED, TradeDecision,
+    FEE_PER_SHARE, SPREAD_MAX_ALLOWED, PAPER_TRADING, TradeDecision,
 )
 from filters import fair_value
+from execution import sizing, audit
 
 
 @dataclass(frozen=True)
@@ -90,7 +91,7 @@ def buy_quote(book, fair: float, budget: float, now: float,
     return quote
 
 
-def entry_decision(market, yes_book, no_book, checks: Optional[list] = None) -> Optional[TradeDecision]:
+def entry_decision(market, yes_book, no_book, checks: Optional[list] = None, cash=None) -> Optional[TradeDecision]:
     now = time.time()
     if not EDGE_MIN_ENTRY_REMAINING < market.end_timestamp - now <= 300:
         if checks is not None:
@@ -99,6 +100,7 @@ def entry_decision(market, yes_book, no_book, checks: Optional[list] = None) -> 
     valuation = fair_value.check(market.end_timestamp, "YES", 0.0, now=now,
                                  require_tradable=True, market_id=market.market_id)
     if not valuation.passed:
+        audit.record(audit.new_id(), market.market_id, "entry_blocked", reason=valuation.reason)
         if checks is not None:
             checks.append(("valuation", valuation.reason))
         return None
@@ -106,9 +108,17 @@ def entry_decision(market, yes_book, no_book, checks: Optional[list] = None) -> 
     if checks is not None:
         checks.append(("probability", f"模型结算概率：上涨(YES)={probability:.2%}，下跌(NO)={1 - probability:.2%}"))
     candidates = []
+    decision_id = audit.new_id()
     for side, book, fair in (("YES", yes_book, probability), ("NO", no_book, 1 - probability)):
         side_checks = [] if checks is not None else None
-        quote = buy_quote(book, fair, EDGE_TRADE_BUDGET_USD, now, side_checks)
+        cost = (book.best_ask + FEE_PER_SHARE) if book and book.best_ask else 1.0
+        budget, sized_fair, risk = sizing.budget(probability, side, market.end_timestamp-now, cost, cash)
+        quote = buy_quote(book, sized_fair, budget, now, side_checks) if sized_fair is not None and budget > 0 else None
+        audit.record(decision_id, market.market_id, "entry_evaluation", side=side,
+                     valuation=valuation.details, risk=risk, budget=budget,
+                     book=audit.book_data(book), quote=quote, checks=side_checks)
+        if sized_fair is not None:
+            fair = sized_fair
         if checks is not None:
             checks.extend((f"{side}:{code}", f"{side} {message}") for code, message in side_checks)
         if quote is None:
@@ -120,16 +130,26 @@ def entry_decision(market, yes_book, no_book, checks: Optional[list] = None) -> 
             should_trade=True, side=side, market_id=market.market_id,
             token_id=book.token_id, entry_price=quote.average, net_edge=net_edge,
             valuation_details=details, market_end_ts=market.end_timestamp,
-            trade_size_usd=EDGE_TRADE_BUDGET_USD, tick_size=book.tick_size,
+            trade_size_usd=budget, tick_size=book.tick_size,
             min_order_size=book.min_order_size or 0.0, neg_risk=bool(book.neg_risk),
             limit_price=quote.limit, shares=quote.shares, fee_per_share=FEE_PER_SHARE,
-            evaluated_at=now, fair_probability=fair,
+            evaluated_at=now, fair_probability=fair, decision_id=decision_id,
         ))
     return max(candidates, key=lambda candidate: candidate.net_edge,
                default=None)
 
 
-def exit_quote(pos, book, now: float, *, risk_exit: bool = False) -> Optional[Quote]:
+def exit_quote(pos, book, now: float, *, risk_exit: bool = False, decision_id=None) -> Optional[Quote]:
+    details = {"reason": "盘口、时间或参数无效"}
+    quote = _exit_quote(pos, book, now, risk_exit=risk_exit, details=details)
+    audit.record(decision_id or audit.new_id(), pos.market_id, "exit_evaluation",
+                 order_id=pos.order_id, position=pos, evaluated_at=now,
+                 book=audit.book_data(book), risk_exit=risk_exit, fee=FEE_PER_SHARE,
+                 margin=EDGE_EXIT_MARGIN, quote=quote, **details)
+    return quote
+
+
+def _exit_quote(pos, book, now, *, risk_exit, details):
     if pos.market_end_ts <= now or not fresh_book(book, now) or not book.bids:
         return None
     if not math.isfinite(FEE_PER_SHARE) or FEE_PER_SHARE < 0:
@@ -139,10 +159,14 @@ def exit_quote(pos, book, now: float, *, risk_exit: bool = False) -> Optional[Qu
     else:
         valuation = fair_value.check(pos.market_end_ts, pos.side, 0.0,
                                      now=now, require_tradable=True, market_id=pos.market_id)
+        details.update(valuation=valuation.details, reason=valuation.reason)
         if not valuation.passed or not math.isfinite(EDGE_EXIT_MARGIN) or EDGE_EXIT_MARGIN <= 0:
             return None
         limit = valuation.details["fair"] + FEE_PER_SHARE + EDGE_EXIT_MARGIN
     limit = tick_price(limit, book.tick_size, up=True)
     if not 0 < limit < 1:
         return None
-    return sweep(book.bids, pos.shares, limit, buy=False)
+    details.update(minimum_sell_price=limit, reason="价值/风控报价检查")
+    quote = sweep(book.bids, pos.shares, limit, buy=False)
+    details["reason"] = "满足退出条件" if quote else "最低卖价以上买盘深度不足"
+    return quote

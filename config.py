@@ -164,6 +164,14 @@ class TradeDecision:
     fee_per_share: float = 0.0
     evaluated_at: float = 0.0
     fair_probability: float = 0.0
+    decision_id: str = ""
 
     def __str__(self) -> str:
         return f"TRADE {self.side} @ {self.entry_price:.3f} net_edge={self.net_edge:+.4f}"
+
+# Validation-stage limits. Existing fixed budget is an additional ceiling.
+RISK_SINGLE_FRACTION = float(os.getenv("RISK_SINGLE_FRACTION", "0.005"))
+RISK_TOTAL_FRACTION = float(os.getenv("RISK_TOTAL_FRACTION", "0.01"))
+RISK_DAILY_FRACTION = float(os.getenv("RISK_DAILY_FRACTION", "0.02"))
+PAPER_VALIDATION_BUDGET = float(os.getenv("PAPER_VALIDATION_BUDGET", "5"))
+CALIBRATION_PATH = os.getenv("CALIBRATION_PATH", "")

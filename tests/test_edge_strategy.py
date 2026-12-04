@@ -12,8 +12,18 @@ from feeds.polymarket_clob import BookLevel, OrderBook
 
 
 @pytest.fixture
-def setup(monkeypatch):
+def setup(monkeypatch, tmp_path):
     now = time.time()
+    from execution import sizing
+    from storage import db
+    monkeypatch.setattr(db, "SQLITE_PATH", str(tmp_path / "execution.db"))
+    monkeypatch.setattr(db, "_conn", None)
+    db.init_schema()
+    monkeypatch.setattr(sizing, "get_state", lambda: RiskState(balance=10000))
+    monkeypatch.setattr(sizing, "PAPER_TRADING", True)
+    monkeypatch.setattr(sizing, "EDGE_TRADE_BUDGET_USD", 5.0)
+    monkeypatch.setattr(sizing, "PAPER_VALIDATION_BUDGET", 5.0)
+    monkeypatch.setattr(sizing, "probability", lambda *args: None)
     monkeypatch.setattr(edge, "EDGE_TRADE_BUDGET_USD", 5.0)
     monkeypatch.setattr(order_manager, "EDGE_TRADE_BUDGET_USD", 5.0)
     monkeypatch.setattr(edge, "FEE_PER_SHARE", 0.01)
@@ -249,7 +259,7 @@ def test_paper_execution_accounts_for_vwap_and_fee(execution_env, monkeypatch):
     now, market, _, state = execution_env
     decision = edge.entry_decision(market, book(now, asks=((0.50, 2), (0.55, 20))), book(now, "no"))
 
-    async def refresh(candidate):
+    async def refresh(candidate, **kwargs):
         return True
 
     monkeypatch.setattr(order_manager, "_refresh_entry", refresh)
@@ -278,7 +288,7 @@ def test_live_entry_submits_edge_cap_without_fixed_slippage(execution_env, monke
     async def client():
         return Client()
 
-    async def refresh(candidate):
+    async def refresh(candidate, **kwargs):
         return True
 
     async def fill(*args):

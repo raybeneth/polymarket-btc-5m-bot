@@ -142,3 +142,17 @@ CREATE TABLE IF NOT EXISTS market_outcomes (
     source       TEXT NOT NULL,
     resolved_at  REAL NOT NULL
 );
+
+-- Immutable verified settlement identity; conflicts latch until investigation.
+CREATE TABLE IF NOT EXISTS settlement_terms (
+ market_id TEXT PRIMARY KEY, window_start INTEGER NOT NULL, payload TEXT NOT NULL,
+ conflict INTEGER NOT NULL DEFAULT 0, updated_at REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS decision_audit (
+ id INTEGER PRIMARY KEY AUTOINCREMENT, decision_id TEXT NOT NULL,
+ ts REAL NOT NULL, market_id TEXT NOT NULL, stage TEXT NOT NULL, payload TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_audit_decision ON decision_audit(decision_id);
+CREATE TABLE IF NOT EXISTS risk_day (
+ day TEXT PRIMARY KEY, equity REAL NOT NULL
+);

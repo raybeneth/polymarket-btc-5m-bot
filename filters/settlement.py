@@ -10,6 +10,10 @@ class SettlementTerms:
     lookback_seconds: int
 
 
+class MissingPriceToBeat(ValueError):
+    pass
+
+
 def parse_terms(market: dict, window_start: int) -> SettlementTerms:
     slug = f"btc-updown-5m-{window_start}"
     if market.get("slug") != slug:
@@ -33,13 +37,13 @@ def parse_terms(market: dict, window_start: int) -> SettlementTerms:
     events = [event for event in (market.get("events") or [])
               if isinstance(event, dict) and event.get("slug") == slug]
     if len(events) != 1:
-        raise ValueError("缺少唯一匹配的市场事件")
+        raise MissingPriceToBeat("缺少唯一匹配的市场事件")
     metadata = events[0].get("eventMetadata")
     value = metadata.get("priceToBeat") if isinstance(metadata, dict) else None
     try:
         threshold = float(value)
     except (TypeError, ValueError):
-        raise ValueError("官方 Price to Beat 尚未就绪") from None
+        raise MissingPriceToBeat("接口尚未返回有效的官方 Price to Beat") from None
     if isinstance(value, bool) or not math.isfinite(threshold) or threshold <= 0:
         raise ValueError("官方 Price to Beat 无效")
     return SettlementTerms(threshold, 60)

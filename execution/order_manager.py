@@ -228,6 +228,8 @@ async def _paper_execute(decision: TradeDecision) -> bool:
         market_end_ts=decision.market_end_ts,
         usd_size=actual_size,
     )
+    from execution import audit
+    audit.record(decision.decision_id, decision.market_id, "entry_fill", position=pos)
     state.record_open(pos)
 
     await asyncio.get_event_loop().run_in_executor(
@@ -292,7 +294,7 @@ async def _live_execute(decision: TradeDecision) -> bool:
         trade_log.warning(f"[实盘] 风控拦截: {reason}")
         return False
 
-    actual_size = EDGE_TRADE_BUDGET_USD
+    actual_size = decision.trade_size_usd
     real_balance = await get_funder_onchain_balance_usdc()
     if real_balance is None:
         real_balance = await get_wallet_balance_usdc()
@@ -304,7 +306,7 @@ async def _live_execute(decision: TradeDecision) -> bool:
         return False
 
     client = await _get_clob_client()
-    if not await _refresh_entry(decision):
+    if not await _refresh_entry(decision, cash=real_balance):
         return False
     ok, reason = state.can_trade(0)
     if not ok or state.position_for_market(decision.market_id):
@@ -374,6 +376,8 @@ async def _live_execute(decision: TradeDecision) -> bool:
         market_end_ts=decision.market_end_ts,
         usd_size=actual_cost,
     )
+    from execution import audit
+    audit.record(decision.decision_id, decision.market_id, "entry_fill", position=pos)
     state.record_open(pos)
 
     await asyncio.get_event_loop().run_in_executor(
@@ -474,7 +478,7 @@ def _entry_valid(decision: TradeDecision) -> bool:
     )
 
 
-async def _refresh_entry(decision: TradeDecision) -> bool:
+async def _refresh_entry(decision: TradeDecision, cash=None) -> bool:
     from feeds.polymarket_clob import create_session, fetch_order_book
 
     async with create_session() as session:
@@ -487,8 +491,14 @@ async def _refresh_entry(decision: TradeDecision) -> bool:
     if not valuation.passed:
         trade_log.info("取消入场 %s: %s", decision.market_id[:12], valuation.reason)
         return False
-    fair = valuation.details["fair"]
-    quote = edge.buy_quote(book, fair, EDGE_TRADE_BUDGET_USD, now)
+    from execution import sizing, audit
+    budget, fair, risk = sizing.budget(valuation.details["p_up"], decision.side,
+                                      decision.market_end_ts-now,
+                                      (book.best_ask + FEE_PER_SHARE) if book and book.best_ask else 1.0, cash)
+    budget = min(budget, decision.trade_size_usd)
+    quote = edge.buy_quote(book, fair, budget, now) if fair is not None and budget > 0 else None
+    audit.record(decision.decision_id, decision.market_id, "entry_refresh", valuation=valuation.details,
+                 risk=risk, budget=budget, book=audit.book_data(book), quote=quote)
     if quote is None:
         trade_log.info("取消入场 %s: 最新盘口不满足净 edge 或成交约束", decision.market_id[:12])
         return False
@@ -498,7 +508,7 @@ async def _refresh_entry(decision: TradeDecision) -> bool:
     decision.tick_size = book.tick_size
     decision.min_order_size = book.min_order_size or 0.0
     decision.neg_risk = bool(book.neg_risk)
-    decision.trade_size_usd = EDGE_TRADE_BUDGET_USD
+    decision.trade_size_usd = budget
     decision.fee_per_share = FEE_PER_SHARE
     decision.fair_probability = fair
     decision.evaluated_at = now
@@ -535,7 +545,7 @@ async def execute(decision: TradeDecision) -> bool:
 _pending_exits: dict = {}
 
 
-async def _submit_exit(state, pos, exit_reason: str, best_bid: float) -> None:
+async def _submit_exit(state, pos, exit_reason: str, best_bid: float, decision_id="") -> None:
     """Submit a SELL order for a live position that hit an exit trigger and
     track it in _pending_exits until the fill is confirmed by _poll_pending_exits."""
     try:
@@ -547,6 +557,10 @@ async def _submit_exit(state, pos, exit_reason: str, best_bid: float) -> None:
             side="SELL",
             order_type="FOK",
         )
+        from execution import audit
+        if decision_id:
+            audit.record(decision_id, pos.market_id, "live_exit_response", order_id=pos.order_id,
+                         sell_order_id=response.order_id if response.ok else None, accepted=response.ok)
         if not response.ok:
             trade_log.warning(f"[实盘] {exit_reason} 卖单被拒绝 {pos.order_id}: {response.code} — {response.message}")
             return
@@ -558,6 +572,7 @@ async def _submit_exit(state, pos, exit_reason: str, best_bid: float) -> None:
             "submitted_at": time.time(),
             "fee_per_share": FEE_PER_SHARE,
             "limit_price": best_bid,
+            "decision_id": decision_id,
         }
         trade_log.info(f"[实盘] {exit_reason} 卖单已提交 {pos.order_id} -> {sell_order_id} @ {best_bid:.3f}")
     except Exception as exc:
@@ -585,6 +600,10 @@ async def _poll_pending_exits(state) -> None:
 
         if size_matched >= pos.shares - 1e-6:
             exit_price = (fill_price if fill_price > 0 else info["limit_price"]) - info["fee_per_share"]
+            from execution import audit
+            if info.get("decision_id"):
+                audit.record(info["decision_id"], pos.market_id, "live_exit_fill", order_id=pos.order_id,
+                             sell_order_id=sell_order_id, shares=size_matched, exit_price=exit_price)
             pnl = state.record_close(pos.market_id, exit_price)
             await asyncio.get_event_loop().run_in_executor(
                 None, lambda: db.close_position(pos.order_id, exit_price, exit_reason)
@@ -636,7 +655,9 @@ async def check_early_exits(session) -> None:
             continue
         book = await fetch_order_book(session, pos.token_id)
         now = time.time()
-        quote = edge.exit_quote(pos, book, now, risk_exit=risk_exit)
+        from execution import audit
+        decision_id = audit.new_id()
+        quote = edge.exit_quote(pos, book, now, risk_exit=risk_exit, decision_id=decision_id)
         exit_reason = ("RISK_EXIT" if risk_exit else "VALUE_EXIT") if quote else None
         await asyncio.get_running_loop().run_in_executor(
             None,
@@ -652,6 +673,8 @@ async def check_early_exits(session) -> None:
             continue
         if PAPER_TRADING:
             exit_price = quote.average - FEE_PER_SHARE
+            audit.record(decision_id, pos.market_id, "paper_exit_fill", order_id=pos.order_id,
+                         shares=pos.shares, exit_price=exit_price)
             pnl = state.record_close(pos.market_id, exit_price)
             await asyncio.get_running_loop().run_in_executor(
                 None, lambda: db.close_position(pos.order_id, exit_price, exit_reason)
@@ -667,7 +690,9 @@ async def check_early_exits(session) -> None:
                 mode="模拟",
             )
         else:
-            await _submit_exit(state, pos, exit_reason, quote.limit)
+            audit.record(decision_id, pos.market_id, "live_exit_submit", order_id=pos.order_id,
+                         shares=pos.shares, limit=quote.limit)
+            await _submit_exit(state, pos, exit_reason, quote.limit, decision_id)
 
 
 async def reconcile_positions(session: aiohttp.ClientSession) -> None:

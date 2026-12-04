@@ -10,6 +10,16 @@ from filters import fair_value
 from filters.settlement import SettlementTerms, observed_integral, parse_terms, twap_probability
 
 
+@pytest.fixture(autouse=True)
+def isolated_terms(tmp_path, monkeypatch):
+    from storage import db
+    monkeypatch.setattr(db, "SQLITE_PATH", str(tmp_path / "terms.db"))
+    monkeypatch.setattr(db, "_conn", None)
+    db.init_schema()
+    yield
+    db._conn.close()
+
+
 def market_payload(window=1796320200):
     slug = f"btc-updown-5m-{window}"
     return {
@@ -119,6 +129,64 @@ def test_scanner_refreshes_terms_and_maps_outcome_labels(monkeypatch):
     payload["events"][0]["eventMetadata"] = {}
     asyncio.run(polymarket_clob._fetch_active_markets(Session()))
     assert polymarket_clob.get_active_markets()["market"].settlement is None
+
+
+@pytest.mark.parametrize("failure", [None, "wrong_slug", "wrong_market", "wrong_time", "missing", "network"])
+def test_active_market_fetches_independent_event_threshold(failure):
+    payload = market_payload()
+    payload["events"][0].pop("eventMetadata")
+    event = {"slug": payload["slug"], "startTime": payload["eventStartTime"],
+             "endDate": payload["endDate"], "markets": [copy.deepcopy(payload)],
+             "eventMetadata": {"priceToBeat": 53042.21417439996}}
+    if failure == "wrong_slug":
+        event["slug"] = "wrong"
+    elif failure == "wrong_market":
+        event["markets"][0]["conditionId"] = "other"
+    elif failure == "wrong_time":
+        event["startTime"] = "2026-12-03T17:45:00Z"
+    elif failure == "missing":
+        event["eventMetadata"] = {}
+    requests = []
+
+    class Response:
+        async def __aenter__(self):
+            if failure == "network":
+                raise TimeoutError()
+            return self
+
+        async def __aexit__(self, *args):
+            pass
+
+        def raise_for_status(self):
+            pass
+
+        async def json(self):
+            return [event]
+
+    class Session:
+        def get(self, url, **kwargs):
+            requests.append((url, kwargs["params"]))
+            return Response()
+
+    if failure:
+        with pytest.raises(ValueError):
+            asyncio.run(polymarket_clob._fetch_settlement_terms(Session(), payload, 1796320200))
+    else:
+        terms = asyncio.run(polymarket_clob._fetch_settlement_terms(Session(), payload, 1796320200))
+        assert terms.price_to_beat == 53042.21417439996
+    assert requests == [(polymarket_clob.GAMMA_HOST + "/events", {"slug": payload["slug"]})]
+
+
+def test_complete_terms_need_no_event_request():
+    terms = asyncio.run(polymarket_clob._fetch_settlement_terms(None, market_payload(), 1796320200))
+    assert terms.price_to_beat == 53042.21417439996
+
+
+def test_unsupported_rules_do_not_fetch_threshold():
+    payload = market_payload()
+    payload["cryptoMarketConfig"] = {}
+    with pytest.raises(ValueError, match="结算规则"):
+        asyncio.run(polymarket_clob._fetch_settlement_terms(None, payload, 1796320200))
 
 
 def test_trading_uses_official_threshold_and_rejects_history_gaps(monkeypatch):

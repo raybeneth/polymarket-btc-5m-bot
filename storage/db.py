@@ -395,3 +395,36 @@ def get_strategy_links() -> list[dict]:
         "WHERE enabled = 1 ORDER BY sort_order ASC, id ASC"
     )
     return [dict(row) for row in rows]
+
+
+def retain_settlement(market_id, window_start, payload=None, conflict=False):
+    import json
+    with _lock:
+        conn = _get_conn()
+        row = conn.execute("SELECT * FROM settlement_terms WHERE market_id=?", (market_id,)).fetchone()
+        if row and (row["window_start"] != window_start or
+                    (payload is not None and json.loads(row["payload"]) != payload)):
+            conflict = True
+        if row:
+            if conflict:
+                conn.execute("UPDATE settlement_terms SET conflict=1, updated_at=? WHERE market_id=?",
+                             (time.time(), market_id))
+            return None if conflict or row["conflict"] else json.loads(row["payload"])
+        if payload is not None:
+            conn.execute("INSERT INTO settlement_terms VALUES (?,?,?,?,?)",
+                         (market_id, window_start, json.dumps(payload), int(conflict), time.time()))
+        return None if conflict else payload
+
+
+def audit(decision_id, market_id, stage, payload):
+    import json
+    _execute("CREATE TABLE IF NOT EXISTS decision_audit (id INTEGER PRIMARY KEY AUTOINCREMENT, decision_id TEXT NOT NULL, ts REAL NOT NULL, market_id TEXT NOT NULL, stage TEXT NOT NULL, payload TEXT NOT NULL)")
+    _execute("INSERT INTO decision_audit(decision_id,ts,market_id,stage,payload) VALUES (?,?,?,?,?)",
+             (decision_id, time.time(), market_id, stage,
+              json.dumps(payload, ensure_ascii=False, allow_nan=False, default=str)))
+
+
+def day_equity(day, equity):
+    _execute("CREATE TABLE IF NOT EXISTS risk_day (day TEXT PRIMARY KEY, equity REAL NOT NULL)")
+    _execute("INSERT OR IGNORE INTO risk_day VALUES (?,?)", (day, equity))
+    return float(_fetchone("SELECT equity FROM risk_day WHERE day=?", (day,))[0])

@@ -91,7 +91,8 @@ async def evaluate_market(session: aiohttp.ClientSession, market) -> None:
         log_entry_check(market.market_id, "traded", "开仓检查：本轮市场已交易，等待下一轮市场")
         return
     checks = []
-    decision = edge.entry_decision(market, yes_book, no_book, checks)
+    decision = edge.entry_decision(market, yes_book, no_book, checks,
+                                   cash=None if PAPER_TRADING else _wallet_balance)
     account_ok, account_reason = state.can_trade(0)
     status = ",".join(code for code, _ in checks) + f":account={account_ok}"
     summary = "；".join(message for _, message in checks)

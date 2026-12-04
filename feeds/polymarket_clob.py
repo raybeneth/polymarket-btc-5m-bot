@@ -19,7 +19,9 @@ from typing import Optional
 
 import aiohttp
 from aiohttp_socks import ProxyConnector
-from filters.settlement import SettlementTerms, parse_terms
+from filters.settlement import MissingPriceToBeat, SettlementTerms, parse_terms
+from storage import db
+from dataclasses import asdict
 
 
 def _get_proxy_url() -> Optional[str]:
@@ -175,6 +177,65 @@ def get_active_markets() -> dict[str, MarketInfo]:
     return dict(_active_markets)
 
 
+async def _fetch_settlement_terms(session, market: dict, window_start: int) -> SettlementTerms:
+    market_id = market.get("conditionId")
+    if not market_id or market.get("slug") != f"btc-updown-5m-{window_start}":
+        raise ValueError("市场身份不匹配")
+    try:
+        terms = await _query_settlement_terms(session, market, window_start)
+    except (MissingPriceToBeat, SettlementUnavailable):
+        retained = await asyncio.to_thread(db.retain_settlement, market_id, window_start)
+        if retained is None:
+            raise
+        return SettlementTerms(**retained)
+    except ValueError:
+        await asyncio.to_thread(db.retain_settlement, market_id, window_start, conflict=True)
+        raise
+    retained = await asyncio.to_thread(db.retain_settlement, market_id, window_start, asdict(terms))
+    if retained is None:
+        raise ValueError("官方结算基准冲突已锁定，暂停该市场估值")
+    await asyncio.to_thread(db.audit, f"terms:{market_id}", market_id, "settlement_verified",
+                            {"window_start": window_start, "terms": retained,
+                             "source": "gamma markets/events", "rule": market.get("cryptoMarketConfig"),
+                             "resolution_source": market.get("resolutionSource")})
+    return SettlementTerms(**retained)
+
+
+class SettlementUnavailable(ValueError):
+    pass
+
+
+async def _query_settlement_terms(session, market: dict, window_start: int) -> SettlementTerms:
+    try:
+        return parse_terms(market, window_start)
+    except MissingPriceToBeat:
+        pass
+    slug = f"btc-updown-5m-{window_start}"
+    try:
+        async with session.get(
+            f"{GAMMA_HOST}/events", params={"slug": slug},
+            timeout=aiohttp.ClientTimeout(total=10),
+        ) as response:
+            response.raise_for_status()
+            data = await response.json()
+    except Exception as exc:
+        raise SettlementUnavailable(f"官方门槛事件接口查询失败（{type(exc).__name__}），等待重试") from None
+    events = data if isinstance(data, list) else data.get("events", []) if isinstance(data, dict) else []
+    matches = [event for event in events if isinstance(event, dict) and event.get("slug") == slug]
+    if len(matches) != 1:
+        raise SettlementUnavailable("官方门槛事件接口未返回唯一匹配的窗口，等待重试")
+    event = matches[0]
+    condition_id = market.get("conditionId")
+    linked = [item for item in (event.get("markets") or [])
+              if isinstance(item, dict) and item.get("conditionId") == condition_id
+              and item.get("slug") == slug]
+    if not condition_id or len(linked) != 1:
+        raise ValueError("官方门槛事件与当前市场不匹配，暂停估值")
+    return parse_terms({**market, "events": [event],
+                        "eventStartTime": event.get("startTime"),
+                        "endDate": event.get("endDate")}, window_start)
+
+
 async def _fetch_active_markets(session: aiohttp.ClientSession) -> None:
     """
     Find active BTC 5-min Up/Down markets from Gamma API.
@@ -243,7 +304,7 @@ async def _fetch_active_markets(session: aiohttp.ClientSession) -> None:
         market_id = m.get("conditionId") or m.get("id", "")
         question  = m.get("question", slug)
         try:
-            settlement = parse_terms(m, window_ts)
+            settlement = await _fetch_settlement_terms(session, m, window_ts)
             settlement_error = ""
         except ValueError as exc:
             settlement = None
