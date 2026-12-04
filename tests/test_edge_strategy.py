@@ -24,6 +24,7 @@ def setup(monkeypatch):
     probability = {"up": 0.65, "valid": True}
 
     def valuation(end, side, ask, **kwargs):
+        assert kwargs["market_id"] == "market"
         fair = probability["up"] if side == "YES" else 1 - probability["up"]
         return Valuation(probability["valid"], "test", {
             "p_up": probability["up"], "fair": fair, "source": "chainlink"})

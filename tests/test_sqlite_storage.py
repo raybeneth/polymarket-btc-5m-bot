@@ -106,3 +106,29 @@ def test_market_snapshots_write_without_direction_fields(monkeypatch):
     assert stored["p_up"] == 0.65
     assert stored["yes_ask"] is None
     assert "dir_score" not in stored.keys()
+
+
+def test_twap_schema_upgrade_preserves_old_snapshots():
+    columns = ("settlement_model", "price_to_beat", "twap_lookback_seconds",
+               "expected_twap", "twap_stddev", "known_twap_seconds")
+    for column in columns:
+        db._execute(f"ALTER TABLE market_snapshots DROP COLUMN {column}")
+    db._execute("INSERT INTO market_snapshots (ts, window_start, market_id, secs_to_expiry, cl_start) "
+                "VALUES (1, 0, 'old', 299, 53215)")
+    db.init_schema()
+    db.init_schema()
+    old = db._fetchone("SELECT * FROM market_snapshots WHERE market_id='old'")
+    assert old["cl_start"] == 53215
+    assert old["price_to_beat"] is None
+    with db._snapshot_buf_lock:
+        db._snapshot_buf.clear()
+    db.queue_snapshot({"ts": 2, "window_start": 0, "market_id": "new", "secs_to_expiry": 298,
+                       "cl_start": 53215, "price_to_beat": 53042,
+                       "settlement_model": "twap60_arithmetic_diffusion",
+                       "twap_lookback_seconds": 60, "expected_twap": 53057,
+                       "twap_stddev": 4, "known_twap_seconds": 50})
+    assert db.flush_snapshots() == 1
+    current = db._fetchone("SELECT * FROM market_snapshots WHERE market_id='new'")
+    assert current["cl_start"] == 53215
+    assert current["price_to_beat"] == 53042
+    assert current["expected_twap"] == 53057

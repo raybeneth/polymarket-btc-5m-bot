@@ -1,12 +1,11 @@
 """
 Fair value / edge — what the market is actually betting on.
 
-A BTC 5m Up/Down market pays $1 per share to Up if Chainlink BTC/USD at the
-window end is >= its value at the window start, else to Down. So the quantity
-that decides the trade is where price sits relative to that start price, and
-how much time is left for it to cross back — not recent momentum by itself.
+Trading uses validated Chainlink 60s TWAP terms and the official Price to Beat.
+The conditional average model lives in filters.settlement. Unknown market
+terms fail closed for both entry and value exits.
 
-Model (driftless lognormal over the remaining time):
+Legacy observation-only model (never used to authorize trades):
     z     = ln(price_now / price_start) / (σ · √remaining)
     P(Up) = Φ(z)
 σ is the per-√second volatility realised over the last FAIR_VALUE_VOL_LOOKBACK
@@ -33,6 +32,7 @@ from config import (
     EDGE_VOL_MIN_SPAN_SECONDS,
 )
 from feeds import btc_price, chainlink_price
+from filters.settlement import twap_probability
 
 _CHAINLINK_MAX_AGE = 10.0   # seconds; older than this → treat Chainlink as stale
 
@@ -103,11 +103,14 @@ def _pick_source(window_start: int) -> tuple[str, Optional[float], Optional[floa
 
 
 def check(market_end_ts: float, side: str, ask: float, now: Optional[float] = None,
-          require_tradable: bool = False) -> Valuation:
+          require_tradable: bool = False, market_id: Optional[str] = None) -> Valuation:
     """Estimate settlement probability; require_tradable enforces trading data quality."""
     now = time.time() if now is None else now
     window_start = int(market_end_ts - MARKET_DURATION_SECONDS)
     remaining = max(0.0, market_end_ts - now)
+
+    if require_tradable or market_id is not None:
+        return _check_twap(market_id, market_end_ts, side, ask, now)
 
     source, start, px_now = _pick_source(window_start)
     if require_tradable and (source != "chainlink" or remaining <= 0):
@@ -159,3 +162,46 @@ def check(market_end_ts: float, side: str, ask: float, now: Optional[float] = No
             "sigma_per_s": sigma_used, "p_up": p_up, "fair": fair, "ask": ask, "edge": edge,
         },
     )
+
+
+def _check_twap(market_id, market_end_ts, side, ask, now):
+    from feeds.polymarket_clob import get_active_markets
+
+    market = get_active_markets().get(market_id)
+    if market is None or market.end_timestamp != market_end_ts:
+        return Valuation(False, "市场结算规则尚未加载或窗口不匹配，暂停估值")
+    if market.settlement is None:
+        return Valuation(False, market.settlement_error)
+    if now >= market_end_ts or side not in ("YES", "NO"):
+        return Valuation(False, "市场已到期或方向无效，等待官方结算")
+    age = chainlink_price.get_latest_age()
+    if not math.isfinite(age):
+        return Valuation(False, f"尚未收到Chainlink有效价格；{chainlink_price.diagnostics()}")
+    if not 0 <= age <= _CHAINLINK_MAX_AGE:
+        return Valuation(False, "Chainlink行情过期或时间戳在未来，暂停TWAP估值")
+    samples = [(timestamp, price) for timestamp, price in chainlink_price.get_prices_since(
+        now - FAIR_VALUE_VOL_LOOKBACK) if timestamp <= now and math.isfinite(timestamp)
+        and math.isfinite(price) and price > 0]
+    seconds = {int(timestamp) for timestamp, price in samples}
+    if (len(seconds) < EDGE_VOL_MIN_SAMPLES
+            or max(seconds) - min(seconds) < EDGE_VOL_MIN_SPAN_SECONDS):
+        return Valuation(False, "波动率历史不足，暂停TWAP估值")
+    sigma = realised_vol_per_s(samples)
+    if sigma is None or not math.isfinite(sigma):
+        return Valuation(False, "波动率数据无效，暂停TWAP估值")
+    sigma = max(sigma, FAIR_VALUE_VOL_FLOOR_PER_S)
+    observed_at, price = max(samples)
+    if not 0 <= now - observed_at <= _CHAINLINK_MAX_AGE:
+        return Valuation(False, "Chainlink有效样本过期，暂停TWAP估值")
+    try:
+        details = twap_probability(samples, observed_at, price, market_end_ts,
+                                   sigma, market.settlement)
+    except ValueError as exc:
+        return Valuation(False, str(exc))
+    fair = details["p_up"] if side == "YES" else 1 - details["p_up"]
+    details.update({"source": "chainlink", "settlement_model": "twap60_arithmetic_diffusion",
+                    "start": market.settlement.price_to_beat, "now": price,
+                    "remaining": market_end_ts - now, "sigma_per_s": sigma,
+                    "fair": fair, "ask": ask, "edge": fair - ask - FEE_PER_SHARE})
+    return Valuation(True, f"TWAP60 公允{side}={fair:.3f} 官方门槛={details['start']:.4f} "
+                     f"预计终值均价={details['expected_twap']:.4f}", details)

@@ -122,7 +122,13 @@ CREATE TABLE IF NOT EXISTS market_snapshots (
     z              REAL NULL,
     p_up           REAL NULL,
     edge_yes       REAL NULL,
-    edge_no        REAL NULL
+    edge_no        REAL NULL,
+    settlement_model TEXT NULL,
+    price_to_beat REAL NULL,
+    twap_lookback_seconds INTEGER NULL,
+    expected_twap REAL NULL,
+    twap_stddev REAL NULL,
+    known_twap_seconds REAL NULL
 );
 CREATE INDEX IF NOT EXISTS idx_msnap_window ON market_snapshots (window_start);
 CREATE INDEX IF NOT EXISTS idx_msnap_ts     ON market_snapshots (ts);

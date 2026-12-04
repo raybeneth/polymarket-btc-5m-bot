@@ -35,8 +35,14 @@ def test_parse_update_datetime_decimal():
     assert chainlink_price._parse(_event()) == [(1_760_000_000.123, 83050.5)]
 
 
-def test_missing_feed_reason_is_explicit():
-    result = fair_value.check(time.time() + 100, "YES", 0.5, require_tradable=True)
+def test_missing_feed_reason_is_explicit(monkeypatch):
+    from feeds import polymarket_clob
+    from filters.settlement import SettlementTerms
+    end = time.time() + 100
+    market = polymarket_clob.MarketInfo("market", "test", "up", "down", end, 0,
+                                      SettlementTerms(80000, 60))
+    monkeypatch.setattr(polymarket_clob, "_active_markets", {"market": market})
+    result = fair_value.check(end, "YES", 0.5, require_tradable=True, market_id="market")
     assert not result.passed
     assert "尚未收到Chainlink有效价格" in result.reason
     assert "有效价格=" in result.reason
@@ -214,22 +220,27 @@ def test_check_fails_without_start_price():
     assert not r.passed
 
 
-def test_tradable_valuation_requires_chainlink_and_vol_history():
+def test_tradable_valuation_requires_chainlink_and_vol_history(monkeypatch):
+    from feeds import polymarket_clob
+    from filters.settlement import SettlementTerms
     now = time.time()
     end = int(now) + 100
     start = end - 300
+    market = polymarket_clob.MarketInfo("market", "test", "up", "down", end, 0,
+                                      SettlementTerms(80000, 60))
+    monkeypatch.setattr(polymarket_clob, "_active_markets", {"market": market})
     btc_price._price_history.extend([(start, 80_000.0), (now - 1, 80_100.0)])
     btc_price._latest_price = 80_100.0
-    assert not fair_value.check(end, "YES", 0.5, now, require_tradable=True).passed
+    assert not fair_value.check(end, "YES", 0.5, now, require_tradable=True, market_id="market").passed
     chainlink_price._ingest([(start, 80_000.0), (now - 1, 80_100.0)])
-    assert not fair_value.check(end, "YES", 0.5, now, require_tradable=True).passed
+    assert not fair_value.check(end, "YES", 0.5, now, require_tradable=True, market_id="market").passed
     chainlink_price._price_history.clear()
     chainlink_price._latest_ts = 0.0
     chainlink_price._ingest([(start, 80_000.0)] + [
         (now - 100 + second, 80_000 + second) for second in range(100)])
-    assert fair_value.check(end, "YES", 0.5, now, require_tradable=True).passed
+    assert fair_value.check(end, "YES", 0.5, now, require_tradable=True, market_id="market").passed
     chainlink_price._latest_ts = now - 20
-    assert not fair_value.check(end, "YES", 0.5, now, require_tradable=True).passed
+    assert not fair_value.check(end, "YES", 0.5, now, require_tradable=True, market_id="market").passed
 
 
 def test_live_settlement_does_not_guess_after_timeout(live_settle):

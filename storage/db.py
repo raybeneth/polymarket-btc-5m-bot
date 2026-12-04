@@ -69,7 +69,14 @@ def init_schema() -> None:
     with open(_SCHEMA_PATH, "r", encoding="utf-8") as f:
         ddl = f.read()
     with _lock:
-        _get_conn().executescript(ddl)
+        conn = _get_conn()
+        conn.executescript(ddl)
+        columns = {row[1] for row in conn.execute("PRAGMA table_info(market_snapshots)")}
+        for name, kind in (("settlement_model", "TEXT"), ("price_to_beat", "REAL"),
+                           ("twap_lookback_seconds", "INTEGER"), ("expected_twap", "REAL"),
+                           ("twap_stddev", "REAL"), ("known_twap_seconds", "REAL")):
+            if name not in columns:
+                conn.execute(f"ALTER TABLE market_snapshots ADD COLUMN {name} {kind}")
     log.info(f"SQLite 表已就绪 ({SQLITE_PATH})")
 
 
@@ -294,6 +301,8 @@ _SNAPSHOT_COLS = (
     'yes_bids', 'yes_asks', 'no_bids', 'no_asks', 'tick_size',
     'price_source', 'cl_now', 'cl_start', 'cl_age', 'ex_now', 'ex_start',
     'sigma_per_s', 'z', 'p_up', 'edge_yes', 'edge_no',
+    'settlement_model', 'price_to_beat', 'twap_lookback_seconds',
+    'expected_twap', 'twap_stddev', 'known_twap_seconds',
 )
 _SNAPSHOT_BUF_MAX = 5000
 _snapshot_buf: list = []

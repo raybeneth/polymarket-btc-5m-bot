@@ -483,7 +483,7 @@ async def _refresh_entry(decision: TradeDecision) -> bool:
     if not EDGE_MIN_ENTRY_REMAINING < decision.market_end_ts - now <= 300:
         return False
     valuation = fair_value.check(decision.market_end_ts, decision.side, 0.0,
-                                 now=now, require_tradable=True)
+                                 now=now, require_tradable=True, market_id=decision.market_id)
     if not valuation.passed:
         trade_log.info("取消入场 %s: %s", decision.market_id[:12], valuation.reason)
         return False

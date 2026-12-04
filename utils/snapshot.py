@@ -13,7 +13,6 @@ Public API:
 import asyncio
 import json
 import logging
-import math
 import time
 from typing import Optional
 
@@ -55,16 +54,14 @@ def build_row(market, yes_book, no_book) -> dict:
 
     # One model evaluation per row: ask=0.0 is a dummy so check() always
     # returns p_up; both sides' edge are derived below from that single p_up.
-    fv = fair_value.check(market.end_timestamp, "YES", 0.0, now=now)
+    fv = fair_value.check(market.end_timestamp, "YES", 0.0, now=now,
+                          market_id=market.market_id)
     d = fv.details or {}
     p_up = d.get("p_up")
     sigma = d.get("sigma_per_s")
-    cl_start = d.get("start") if d.get("source") == "chainlink" else None
+    cl_start = chainlink_price.get_price_at(window_start, tolerance=5.0)
 
-    z = None
-    start, px_now = d.get("start"), d.get("now")
-    if start and px_now and sigma and remaining > 0:
-        z = math.log(px_now / start) / (sigma * math.sqrt(remaining))
+    z = d.get("z")
 
     edge_yes = (p_up - yes_ask - FEE_PER_SHARE) if (p_up is not None and yes_ask is not None) else None
     edge_no = ((1.0 - p_up) - no_ask - FEE_PER_SHARE) if (p_up is not None and no_ask is not None) else None
@@ -72,8 +69,6 @@ def build_row(market, yes_book, no_book) -> dict:
     # Raw inputs from both feeds, independent of which one the model picked.
     cl_now = chainlink_price.get_latest()
     cl_age = chainlink_price.get_latest_age()
-    if cl_start is None:
-        cl_start = chainlink_price.get_price_at(window_start, tolerance=5.0)
     ex_now = btc_price.get_latest()
     ex_start = btc_price.get_price_at(window_start, tolerance=30.0)
 
@@ -102,6 +97,12 @@ def build_row(market, yes_book, no_book) -> dict:
         "p_up": p_up,
         "edge_yes": edge_yes,
         "edge_no": edge_no,
+        "settlement_model": d.get("settlement_model"),
+        "price_to_beat": market.settlement.price_to_beat if getattr(market, "settlement", None) else None,
+        "twap_lookback_seconds": market.settlement.lookback_seconds if getattr(market, "settlement", None) else None,
+        "expected_twap": d.get("expected_twap"),
+        "twap_stddev": d.get("twap_stddev"),
+        "known_twap_seconds": d.get("known_twap_seconds"),
     }
 
 

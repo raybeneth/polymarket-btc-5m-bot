@@ -19,6 +19,7 @@ from typing import Optional
 
 import aiohttp
 from aiohttp_socks import ProxyConnector
+from filters.settlement import SettlementTerms, parse_terms
 
 
 def _get_proxy_url() -> Optional[str]:
@@ -144,6 +145,8 @@ class MarketInfo:
     no_token_id: str
     end_timestamp: float      # unix seconds when market resolves
     volume_usd: float
+    settlement: Optional[SettlementTerms] = None
+    settlement_error: str = "市场结算规则尚未加载"
 
     @property
     def elapsed_seconds(self) -> float:
@@ -221,13 +224,12 @@ async def _fetch_active_markets(session: aiohttp.ClientSession) -> None:
         if volume < MARKET_MIN_VOLUME_USD:
             pass  # low volume markets still usable for paper trading
 
-        # Token IDs are in the JSON-encoded clobTokenIds field
-        # outcomes = ["Up", "Down"]  →  index 0 = Up (≡ YES), index 1 = Down (≡ NO)
         try:
             token_ids = _json.loads(m.get("clobTokenIds") or "[]")
+            outcomes = _json.loads(m.get("outcomes") or "[]")
         except Exception:
             continue
-        if len(token_ids) < 2:
+        if len(token_ids) != 2 or sorted(outcomes) != ["Down", "Up"]:
             continue
 
         end_ts = window_ts + 300  # resolution time
@@ -240,14 +242,22 @@ async def _fetch_active_markets(session: aiohttp.ClientSession) -> None:
 
         market_id = m.get("conditionId") or m.get("id", "")
         question  = m.get("question", slug)
+        try:
+            settlement = parse_terms(m, window_ts)
+            settlement_error = ""
+        except ValueError as exc:
+            settlement = None
+            settlement_error = str(exc)
 
         found[market_id] = MarketInfo(
             market_id=market_id,
             question=question,
-            yes_token_id=token_ids[0],   # "Up"   token
-            no_token_id=token_ids[1],    # "Down" token
+            yes_token_id=token_ids[outcomes.index("Up")],
+            no_token_id=token_ids[outcomes.index("Down")],
             end_timestamp=end_ts,
             volume_usd=volume,
+            settlement=settlement,
+            settlement_error=settlement_error,
         )
 
     # Merge: keep existing entries that are still active, add new ones

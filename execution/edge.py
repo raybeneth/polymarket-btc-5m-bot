@@ -96,7 +96,8 @@ def entry_decision(market, yes_book, no_book, checks: Optional[list] = None) -> 
         if checks is not None:
             checks.append(("time", f"剩余时间={market.end_timestamp - now:.0f}s，不满足 >{EDGE_MIN_ENTRY_REMAINING:.0f}s 且≤300s"))
         return None
-    valuation = fair_value.check(market.end_timestamp, "YES", 0.0, now=now, require_tradable=True)
+    valuation = fair_value.check(market.end_timestamp, "YES", 0.0, now=now,
+                                 require_tradable=True, market_id=market.market_id)
     if not valuation.passed:
         if checks is not None:
             checks.append(("valuation", valuation.reason))
@@ -137,7 +138,7 @@ def exit_quote(pos, book, now: float, *, risk_exit: bool = False) -> Optional[Qu
         limit = min(level.price for level in book.bids)
     else:
         valuation = fair_value.check(pos.market_end_ts, pos.side, 0.0,
-                                     now=now, require_tradable=True)
+                                     now=now, require_tradable=True, market_id=pos.market_id)
         if not valuation.passed or not math.isfinite(EDGE_EXIT_MARGIN) or EDGE_EXIT_MARGIN <= 0:
             return None
         limit = valuation.details["fair"] + FEE_PER_SHARE + EDGE_EXIT_MARGIN
