@@ -52,6 +52,7 @@ _start_time: float = 0.0
 
 # Most recently closed positions, newest first (refreshed each loop cycle)
 _recent_closed: list = []
+_realized_series: list = []
 
 # Cache of btc_target per 5-min window_start timestamp, so the dashboard
 # target price doesn't jitter as ticks enter/leave the rolling buffer.
@@ -138,6 +139,8 @@ def _build_web_state() -> dict:
             "side": pos.side,
             "entry": pos.entry_price,
             "qty": pos.shares,
+            "remaining_cost": pos.usd_size,
+            "realized_pnl": pos.realized_pnl,
             "hold": int(now - pos.opened_at),
             "expiry": remaining,
             "order_id": pos.order_id,
@@ -166,22 +169,7 @@ def _build_web_state() -> dict:
     if not PAPER_TRADING:
         pnl_series = _pnl_series_remote
     else:
-        # _recent_closed is newest-first (closed_at DESC); walk it in chronological
-        # order to build a running total, one point per closed trade. Two trades
-        # closing in the same second collapse into one point (last value wins) —
-        # the chart library requires strictly increasing, unique timestamps.
-        pnl_series = []
-        running = 0.0
-        for h in reversed(_recent_closed):
-            running += h["pnl"] or 0.0
-            ts = h["closed_at"] or h["opened_at"]
-            if not ts:
-                continue
-            ts = int(ts)
-            if pnl_series and pnl_series[-1]["t"] == ts:
-                pnl_series[-1]["v"] = round(running, 4)
-            else:
-                pnl_series.append({"t": ts, "v": round(running, 4)})
+        pnl_series = _realized_series
 
     return {
         "btc_price": btc_price.get_latest(),
@@ -265,6 +253,7 @@ async def main_loop() -> None:
     state.wins_today = _history.get("today_wins", 0)
     state.losses_today = _history.get("today_losses", 0)
     state.daily_pnl = _history.get("today_pnl", 0.0)
+    state.daily_losses = _history.get("today_gross_loss", 0.0)
 
     # Paper-mode virtual balance: seeded from ACCOUNT_BALANCE_USD only on the
     # very first-ever startup — the DB row is authoritative after that, so
@@ -274,6 +263,7 @@ async def main_loop() -> None:
 
     # Restore any positions still OPEN in the DB (e.g. after a restart)
     state.open_positions = await loop.run_in_executor(None, db.load_open_positions)
+    order_manager.restore_pending_exits(state)
     if state.open_positions:
         log.info(f"已从 SQLite 恢复 {len(state.open_positions)} 个未平仓仓位")
 
@@ -343,29 +333,14 @@ async def main_loop() -> None:
             except (ConnectionResetError, aiohttp.ClientError, OSError) as exc:
                 log.warning(f"网络异常，跳过本轮循环: {exc}")
 
-            # Update web dashboard
-            # Re-compute all_time to include new trades from this session
-            _history["total_trades"] = (
-                _history.get("total_trades", 0)
-                + max(0, state.trades_today - _history.get("today_trades", 0))
-            )
-            _history["wins"] = (
-                _history.get("wins", 0)
-                + max(0, state.wins_today - _history.get("today_wins", 0))
-            )
-            _history["losses"] = (
-                _history.get("losses", 0)
-                + max(0, state.losses_today - _history.get("today_losses", 0))
-            )
-            _history["total_pnl"] = (
-                _history.get("total_pnl", 0.0)
-                + (state.daily_pnl - _history.get("today_pnl", 0.0))
-            )
-            # Sync today snapshot
-            _history["today_trades"] = state.trades_today
-            _history["today_wins"] = state.wins_today
-            _history["today_losses"] = state.losses_today
-            _history["today_pnl"] = state.daily_pnl
+            _history = await loop.run_in_executor(None, db.get_stats)
+            _realized_series[:] = await loop.run_in_executor(None, db.realized_curve)
+            state._refresh_day()
+            state.daily_pnl = _history['today_pnl']
+            state.daily_losses = _history['today_gross_loss']
+            state.trades_today = _history['today_trades']
+            state.wins_today = _history['today_wins']
+            state.losses_today = _history['today_losses']
 
             web_server.update_state(_build_web_state())
             await web_server.broadcast()

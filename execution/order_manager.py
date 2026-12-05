@@ -230,15 +230,8 @@ async def _paper_execute(decision: TradeDecision) -> bool:
     )
     from execution import audit
     audit.record(decision.decision_id, decision.market_id, "entry_fill", position=pos)
+    db.open_with_balance(pos, 'paper', actual_size)
     state.record_open(pos)
-
-    await asyncio.get_event_loop().run_in_executor(
-        None,
-        lambda: db.insert_open(
-            pos, "paper", actual_size,
-        ),
-    )
-    await asyncio.get_event_loop().run_in_executor(None, lambda: db.update_balance(state.balance))
     log_trade({
         "mode": "paper",
         "order_id": order_id,
@@ -329,6 +322,7 @@ async def _live_execute(decision: TradeDecision) -> bool:
         f"数量={shares:.2f} | ${actual_size:.2f}"
     )
 
+    db.reserve_entry(decision.decision_id, decision.trade_size_usd, decision.market_id)
     try:
         response = await client.place_limit_order(
             token_id=decision.token_id,
@@ -341,10 +335,12 @@ async def _live_execute(decision: TradeDecision) -> bool:
         return False
 
     if not response.ok:
+        db.release_entry(decision.decision_id)
         trade_log.warning(f"[实盘] 订单被拒绝: {response.code} — {response.message}")
         return False
 
     order_id = response.order_id
+    db.reserve_entry(decision.decision_id, decision.trade_size_usd, decision.market_id, order_id)
     trade_log.info(f"[实盘] 订单已提交: {order_id}")
 
     # Poll for fill/partial-fill or timeout
@@ -352,6 +348,9 @@ async def _live_execute(decision: TradeDecision) -> bool:
     if filled_shares <= 0:
         trade_log.warning(f"[实盘] 订单 {order_id} 在 {ORDER_FILL_TIMEOUT_SECONDS}s 内未成交 — 正在撤单")
         await client.cancel_order(order_id=order_id)
+        final = await client.get_order(order_id=order_id)
+        if str(final.status).lower() in ('unmatched', 'canceled', 'cancelled') and float(final.size_matched) == 0:
+            db.release_entry(decision.decision_id)
         return False
 
     if filled_shares < shares - 1e-6:
@@ -376,16 +375,14 @@ async def _live_execute(decision: TradeDecision) -> bool:
         market_end_ts=decision.market_end_ts,
         usd_size=actual_cost,
     )
+    db.insert_open(pos, 'live', actual_cost)
+    state.record_open(pos)
+    final = await client.get_order(order_id=order_id)
+    if (str(final.status).lower() in ('matched', 'unmatched', 'canceled', 'cancelled')
+            and abs(float(final.size_matched) - filled_shares) <= 1e-8):
+        db.release_entry(decision.decision_id)
     from execution import audit
     audit.record(decision.decision_id, decision.market_id, "entry_fill", position=pos)
-    state.record_open(pos)
-
-    await asyncio.get_event_loop().run_in_executor(
-        None,
-        lambda: db.insert_open(
-            pos, "live", actual_cost,
-        ),
-    )
     log_trade({
         "mode": "live",
         "order_id": order_id,
@@ -527,13 +524,19 @@ async def _refresh_entry(decision: TradeDecision, cash=None) -> bool:
     return valid
 
 
+_entry_lock = asyncio.Lock()
+
+
 async def execute(decision: TradeDecision) -> bool:
     """Execute a current, cost-bounded decision; never apply score-based sizing."""
-    if not _entry_valid(decision) or get_state().position_for_market(decision.market_id):
-        return False
-    if PAPER_TRADING:
-        return await _paper_execute(decision)
-    return await _live_execute(decision)
+    async with _entry_lock:
+        if db._fetchone('SELECT 1 FROM entry_reservations LIMIT 1'):
+            return False
+        if not _entry_valid(decision) or get_state().position_for_market(decision.market_id):
+            return False
+        if PAPER_TRADING:
+            return await _paper_execute(decision)
+        return await _live_execute(decision)
 
 
 # Live-mode exits in flight: pos.order_id -> {pos, sell_order_id, exit_reason,
@@ -543,20 +546,58 @@ async def execute(decision: TradeDecision) -> bool:
 # the moment a sell fails to fill (illiquid market, price moved, etc.),
 # leaving us thinking we're flat while still holding real shares.
 _pending_exits: dict = {}
+_position_lock = asyncio.Lock()
 
 
-async def _submit_exit(state, pos, exit_reason: str, best_bid: float, decision_id="") -> None:
+def restore_pending_exits(state):
+    _pending_exits.clear()
+    _pending_exits.update(db.load_pending_exits())
+
+
+def _commit_exit(state, pos, fill_id, shares, price, fee, reason, sell_order_id=None):
+    result = db.apply_exit_fill(pos.order_id, fill_id, shares, price, fee,
+                                reason, sell_order_id)
+    if result is None:
+        return None
+    pnl = state.record_exit(pos.order_id, shares, result['net_price'])
+    trade_log.info('%s %s | 本次=%.2f股 已实现=%+.4f 剩余=%.2f股 剩余成本=%.4f 累计盈亏=%+.4f',
+                   '平仓完成' if result['closed'] else '部分退出', pos.order_id,
+                   shares, pnl, pos.shares, pos.usd_size, pos.realized_pnl)
+    return pnl
+
+
+def _finish_pending(key):
+    db.delete_pending_exit(key)
+    _pending_exits.pop(key, None)
+
+
+async def _submit_exit(state, pos, exit_reason: str, best_bid: float, decision_id="", shares=None) -> None:
     """Submit a SELL order for a live position that hit an exit trigger and
     track it in _pending_exits until the fill is confirmed by _poll_pending_exits."""
+    if pos.order_id in _pending_exits:
+        return
+    shares = pos.shares if shares is None else shares
+    if not 0 < shares <= pos.shares:
+        raise ValueError('卖单数量无效')
+    info = dict(sell_order_id=None, exit_reason=exit_reason, submitted_at=time.time(),
+                fee_per_share=FEE_PER_SHARE, limit_price=best_bid,
+                decision_id=decision_id, requested_shares=shares)
+    db.save_pending_exit(pos.order_id, info)
+    _pending_exits[pos.order_id] = info
     try:
         client = await _get_clob_client()
         response = await client.place_market_order(
             token_id=pos.token_id,
             min_price=best_bid,
-            shares=pos.shares,
+            shares=shares,
             side="SELL",
             order_type="FOK",
         )
+        if response.ok:
+            info['sell_order_id'] = response.order_id
+            db.save_pending_exit(pos.order_id, info)
+        else:
+            _finish_pending(pos.order_id)
         from execution import audit
         if decision_id:
             audit.record(decision_id, pos.market_id, "live_exit_response", order_id=pos.order_id,
@@ -565,77 +606,60 @@ async def _submit_exit(state, pos, exit_reason: str, best_bid: float, decision_i
             trade_log.warning(f"[实盘] {exit_reason} 卖单被拒绝 {pos.order_id}: {response.code} — {response.message}")
             return
         sell_order_id = response.order_id
-        _pending_exits[pos.order_id] = {
-            "pos": pos,
-            "sell_order_id": sell_order_id,
-            "exit_reason": exit_reason,
-            "submitted_at": time.time(),
-            "fee_per_share": FEE_PER_SHARE,
-            "limit_price": best_bid,
-            "decision_id": decision_id,
-        }
         trade_log.info(f"[实盘] {exit_reason} 卖单已提交 {pos.order_id} -> {sell_order_id} @ {best_bid:.3f}")
     except Exception as exc:
-        trade_log.warning(f"[实盘] {exit_reason} 卖出提交失败 {pos.order_id}: {_describe_exc(exc)}")
+        trade_log.warning(f"[实盘] {exit_reason} 卖出结果待核实，冻结重试 {pos.order_id}: {_describe_exc(exc)}")
 
 
 async def _poll_pending_exits(state) -> None:
-    """Check in-flight exit sell orders; only record_close/db.close_position
-    once the exchange confirms the sell actually matched."""
+    """Book confirmed trade IDs once; cancellation never erases unmatched accounting."""
     if not _pending_exits:
         return
     client = await _get_clob_client()
     for key, info in list(_pending_exits.items()):
-        pos = info["pos"]
+        pos = next((item for item in state.open_positions if item.order_id == key), None)
+        if pos is None:
+            _finish_pending(key)
+            continue
         sell_order_id = info["sell_order_id"]
+        if not sell_order_id:
+            trade_log.error('卖单提交结果未知，需交易所对账后解除冻结: %s', key)
+            continue
         exit_reason = info["exit_reason"]
         try:
             status = await client.get_order(order_id=sell_order_id)
             status_val = str(status.status or "").lower()
             size_matched = float(status.size_matched or 0)
-            fill_price = float(status.price or 0)
+            if not math.isfinite(size_matched) or not 0 <= size_matched <= info['requested_shares'] + 1e-8:
+                raise ValueError('交易所成交数量超出提交数量，保留对账状态')
+            # OpenOrder.price is the limit, not the execution VWAP.
+            async for trade in client.list_account_trades(token_id=pos.token_id,
+                                                         after=str(int(info['submitted_at'])-60)):
+                if trade.taker_order_id != sell_order_id or str(trade.status).upper() != 'CONFIRMED':
+                    continue
+                quantity, price = float(trade.size), float(trade.price)
+                _commit_exit(state, pos, f'live:{sell_order_id}:{trade.id}', quantity,
+                             price, quantity * info['fee_per_share'], exit_reason, sell_order_id)
         except Exception as exc:
             trade_log.warning(f"[实盘] 查询卖单状态失败 {sell_order_id}: {_describe_exc(exc)}")
             continue
 
-        if size_matched >= pos.shares - 1e-6:
-            exit_price = (fill_price if fill_price > 0 else info["limit_price"]) - info["fee_per_share"]
-            from execution import audit
-            if info.get("decision_id"):
-                audit.record(info["decision_id"], pos.market_id, "live_exit_fill", order_id=pos.order_id,
-                             sell_order_id=sell_order_id, shares=size_matched, exit_price=exit_price)
-            pnl = state.record_close(pos.market_id, exit_price)
-            await asyncio.get_event_loop().run_in_executor(
-                None, lambda: db.close_position(pos.order_id, exit_price, exit_reason)
-            )
-            result_str = "WIN" if (pnl and pnl > 0) else "LOSS"
-            log_position_close(
-                order_id=pos.order_id,
-                market_id=pos.market_id,
-                side=pos.side,
-                entry_price=pos.entry_price,
-                exit_price=exit_price,
-                shares=pos.shares,
-                pnl=pnl if pnl is not None else 0.0,
-                result=f"{result_str}({exit_reason})",
-                mode="实盘",
-            )
-            del _pending_exits[key]
-        elif size_matched > 0:
-            trade_log.error("FOK 卖单报告部分成交，保留待对账状态: %s", sell_order_id)
-        elif status_val in ("unmatched", "cancelled", "canceled"):
-            trade_log.warning(
-                f"[实盘] {exit_reason} 卖单未成交/被取消 {sell_order_id} — "
-                f"仓位 {pos.order_id} 仍持有，下轮重新尝试平仓"
-            )
-            del _pending_exits[key]
+        accounted = db._fetchone('SELECT COALESCE(SUM(shares),0) FROM position_fills '
+                                 'WHERE sell_order_id=?', (sell_order_id,))[0]
+        terminal = status_val in ('matched', 'unmatched', 'cancelled', 'canceled')
+        if terminal and abs(accounted - size_matched) <= 1e-8:
+            _finish_pending(key)
         elif time.time() - info["submitted_at"] > ORDER_FILL_TIMEOUT_SECONDS * 3:
-            trade_log.warning(f"[实盘] 卖单 {sell_order_id} 长时间未成交，撤单后下轮重试")
+            trade_log.warning(f"[实盘] 卖单 {sell_order_id} 长时间未确认，撤单后继续核实最终成交")
             await client.cancel_order(order_id=sell_order_id)
-            del _pending_exits[key]
 
 
 async def check_early_exits(session) -> None:
+    async with _position_lock:
+        await _check_early_exits(session)
+
+
+async def _check_early_exits(session) -> None:
     """Hold to settlement unless executable net sale value is better, or risk requires exit."""
     from feeds.polymarket_clob import fetch_order_book
 
@@ -674,25 +698,21 @@ async def check_early_exits(session) -> None:
         if PAPER_TRADING:
             exit_price = quote.average - FEE_PER_SHARE
             audit.record(decision_id, pos.market_id, "paper_exit_fill", order_id=pos.order_id,
-                         shares=pos.shares, exit_price=exit_price)
-            pnl = state.record_close(pos.market_id, exit_price)
-            await asyncio.get_running_loop().run_in_executor(
-                None, lambda: db.close_position(pos.order_id, exit_price, exit_reason)
-            )
-            await asyncio.get_running_loop().run_in_executor(
-                None, lambda: db.update_balance(state.balance)
-            )
-            log_position_close(
-                order_id=pos.order_id, market_id=pos.market_id, side=pos.side,
-                entry_price=pos.entry_price, exit_price=exit_price, shares=pos.shares,
-                pnl=pnl if pnl is not None else 0.0,
-                result=f"{'WIN' if pnl and pnl > 0 else 'LOSS'}({exit_reason})",
-                mode="模拟",
-            )
+                         shares=quote.shares, exit_price=exit_price)
+            pnl = _commit_exit(state, pos, f'paper:{decision_id}', quote.shares,
+                               quote.average, quote.shares * FEE_PER_SHARE, exit_reason)
+            if pos.shares <= 1e-8:
+                log_position_close(
+                    order_id=pos.order_id, market_id=pos.market_id, side=pos.side,
+                    entry_price=pos.entry_price, exit_price=exit_price, shares=quote.shares,
+                    pnl=pnl if pnl is not None else 0.0,
+                    result=f"{'WIN' if pos.realized_pnl > 0 else 'LOSS'}({exit_reason})",
+                    mode="模拟",
+                )
         else:
             audit.record(decision_id, pos.market_id, "live_exit_submit", order_id=pos.order_id,
-                         shares=pos.shares, limit=quote.limit)
-            await _submit_exit(state, pos, exit_reason, quote.limit, decision_id)
+                         shares=quote.shares, limit=quote.limit)
+            await _submit_exit(state, pos, exit_reason, quote.limit, decision_id, quote.shares)
 
 
 async def reconcile_positions(session: aiohttp.ClientSession) -> None:
@@ -795,6 +815,11 @@ _OUTCOME_POLL_INTERVAL = 10.0
 
 
 async def resolve_expired_positions(session: Optional[aiohttp.ClientSession] = None) -> None:
+    async with _position_lock:
+        await _resolve_expired_positions(session)
+
+
+async def _resolve_expired_positions(session: Optional[aiohttp.ClientSession] = None) -> None:
     """Record settlement only from an authoritative resolved market outcome."""
     from feeds.polymarket_clob import fetch_market_outcome
 
@@ -814,18 +839,12 @@ async def resolve_expired_positions(session: Optional[aiohttp.ClientSession] = N
         if outcome not in ("UP", "DOWN"):
             continue
         exit_price = 1.0 if (pos.side == "YES") == (outcome == "UP") else 0.0
-        pnl = state.record_close(pos.market_id, exit_price)
-        await asyncio.get_running_loop().run_in_executor(
-            None, lambda: db.close_position(pos.order_id, exit_price, "SETTLE")
-        )
-        if PAPER_TRADING:
-            await asyncio.get_running_loop().run_in_executor(
-                None, lambda: db.update_balance(state.balance)
-            )
+        shares = pos.shares
+        pnl = _commit_exit(state, pos, f'settle:{pos.order_id}', shares, exit_price, 0, 'SETTLE')
         _outcome_last_poll.pop(pos.order_id, None)
         log_position_close(
             order_id=pos.order_id, market_id=pos.market_id, side=pos.side,
-            entry_price=pos.entry_price, exit_price=exit_price, shares=pos.shares,
+            entry_price=pos.entry_price, exit_price=exit_price, shares=shares,
             pnl=pnl if pnl is not None else 0.0, result=f"{outcome}(SETTLE)",
             mode="模拟" if PAPER_TRADING else "实盘",
         )

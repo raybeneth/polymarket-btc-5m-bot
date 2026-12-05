@@ -180,7 +180,7 @@ def test_exit_uses_full_position_depth_and_net_value(setup):
     assert quote.limit >= 0.65 + 0.01 + 0.02 - 1e-12
     assert quote.average == pytest.approx((2 * 0.70 + 6 * 0.69) / 8)
     current.bids = [BookLevel(0.70, 2), BookLevel(0.66, 100)]
-    assert edge.exit_quote(pos, current, now) is None
+    assert edge.exit_quote(pos, current, now).shares == 2
 
 
 def test_last_thirty_seconds_does_not_force_sale(setup):
@@ -248,8 +248,7 @@ def execution_env(setup, monkeypatch):
     state = RiskState(balance=100)
     monkeypatch.setattr(order_manager, "get_state", lambda: state)
     monkeypatch.setattr(order_manager, "_pending_exits", {})
-    for name in ("insert_open", "update_balance", "close_position", "insert_book_snapshot"):
-        monkeypatch.setattr(order_manager.db, name, lambda *args: None)
+    order_manager.db.get_or_init_balance(100)
     for name in ("log_trade", "log_position_open", "log_position_close"):
         monkeypatch.setattr(order_manager, name, lambda *args, **kwargs: None)
     return now, market, probability, state
@@ -281,6 +280,9 @@ def test_live_entry_submits_edge_cap_without_fixed_slippage(execution_env, monke
         async def place_limit_order(self, **kwargs):
             submitted.append(kwargs)
             return SimpleNamespace(ok=True, order_id="live-order")
+
+        async def get_order(self, **kwargs):
+            return SimpleNamespace(status='matched', size_matched=decision.shares)
 
     async def balance():
         return 100
@@ -321,6 +323,7 @@ def test_paper_value_exit_records_bid_vwap_minus_fee(execution_env, monkeypatch)
     now, _, _, state = execution_env
     state.open_positions = [position(now)]
     state.balance = 100 - state.open_positions[0].usd_size
+    order_manager.db.open_with_balance(state.open_positions[0], 'paper', state.open_positions[0].usd_size)
 
     async def fetch(*args):
         return book(now, bids=((0.70, 2), (0.69, 20)), asks=((0.71, 100),))
@@ -337,6 +340,7 @@ def test_live_exit_is_bounded_fok_and_only_closes_after_fill(execution_env, monk
     now, _, _, state = execution_env
     pos = position(now)
     state.open_positions = [pos]
+    order_manager.db.insert_open(pos, 'live', pos.usd_size)
     submitted = []
     status = {"value": "live"}
 
@@ -347,7 +351,11 @@ def test_live_exit_is_bounded_fok_and_only_closes_after_fill(execution_env, monk
 
         async def get_order(self, **kwargs):
             matched = status["value"] == "matched"
-            return SimpleNamespace(status=status["value"], size_matched=pos.shares if matched else 0, price=0.70)
+            return SimpleNamespace(status=status["value"], size_matched=8 if matched else 0, price=0.68)
+
+        async def list_account_trades(self, **kwargs):
+            if status['value'] == 'matched':
+                yield SimpleNamespace(id='trade-1', taker_order_id='sell-order', status='CONFIRMED', size=8, price=.70)
 
     async def client():
         return Client()

@@ -273,6 +273,8 @@ def paper_settle(monkeypatch):
         state.open_positions = [p for p in state.open_positions if p.market_id != market_id]
         return 0.0
     monkeypatch.setattr(state, "record_close", record_close)
+    monkeypatch.setattr(om, '_commit_exit', lambda state, pos, fill_id, shares, price, fee, reason:
+                        state.record_close(pos.market_id, price))
 
     def add(end_ts, side="YES"):
         state.open_positions.append(OpenPosition(

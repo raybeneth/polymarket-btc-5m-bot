@@ -128,7 +128,8 @@ CREATE TABLE IF NOT EXISTS market_snapshots (
     twap_lookback_seconds INTEGER NULL,
     expected_twap REAL NULL,
     twap_stddev REAL NULL,
-    known_twap_seconds REAL NULL
+    known_twap_seconds REAL NULL,
+    execution_context TEXT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_msnap_window ON market_snapshots (window_start);
 CREATE INDEX IF NOT EXISTS idx_msnap_ts     ON market_snapshots (ts);
@@ -155,4 +156,19 @@ CREATE TABLE IF NOT EXISTS decision_audit (
 CREATE INDEX IF NOT EXISTS idx_audit_decision ON decision_audit(decision_id);
 CREATE TABLE IF NOT EXISTS risk_day (
  day TEXT PRIMARY KEY, equity REAL NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS position_fills (
+ fill_id TEXT PRIMARY KEY, order_id TEXT NOT NULL, ts REAL NOT NULL,
+ shares REAL NOT NULL, gross_price REAL NOT NULL, fee REAL NOT NULL,
+ cost REAL NOT NULL, pnl REAL NOT NULL, reason TEXT NOT NULL,
+ sell_order_id TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_fills_position ON position_fills(order_id);
+CREATE INDEX IF NOT EXISTS idx_fills_ts ON position_fills(ts);
+CREATE TABLE IF NOT EXISTS pending_exits (
+ order_id TEXT PRIMARY KEY, payload TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS entry_reservations (
+ decision_id TEXT PRIMARY KEY, amount REAL NOT NULL, payload TEXT NOT NULL
 );

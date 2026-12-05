@@ -21,6 +21,7 @@ from config import (
     SNAPSHOT_RETENTION_DAYS,
     SNAPSHOT_OUTCOME_BACKFILL_MAX_AGE_S,
     FEE_PER_SHARE,
+    EDGE_EXIT_MARGIN,
     MARKET_DURATION_SECONDS,
 )
 from feeds import btc_price, chainlink_price
@@ -37,10 +38,10 @@ _OUTCOME_SETTLE_LAG_S = 20          # wait this long after expiry before asking 
 _OUTCOME_BATCH = 10
 
 
-def _side_levels(levels, n: int = 3) -> Optional[str]:
+def _side_levels(levels) -> Optional[str]:
     if not levels:
         return None
-    return json.dumps([[lvl.price, lvl.size] for lvl in levels[:n]])
+    return json.dumps([[lvl.price, lvl.size] for lvl in levels])
 
 
 def build_row(market, yes_book, no_book) -> dict:
@@ -55,7 +56,7 @@ def build_row(market, yes_book, no_book) -> dict:
     # One model evaluation per row: ask=0.0 is a dummy so check() always
     # returns p_up; both sides' edge are derived below from that single p_up.
     fv = fair_value.check(market.end_timestamp, "YES", 0.0, now=now,
-                          market_id=market.market_id)
+                          market_id=market.market_id, require_tradable=True)
     d = fv.details or {}
     p_up = d.get("p_up")
     sigma = d.get("sigma_per_s")
@@ -103,6 +104,14 @@ def build_row(market, yes_book, no_book) -> dict:
         "expected_twap": d.get("expected_twap"),
         "twap_stddev": d.get("twap_stddev"),
         "known_twap_seconds": d.get("known_twap_seconds"),
+        "execution_context": json.dumps({
+            'version': 1, 'valuation_passed': fv.passed,
+            'fee_per_share': FEE_PER_SHARE, 'exit_margin': EDGE_EXIT_MARGIN,
+            'yes': {'fetched_at': yes_book.fetched_at, 'min_order_size': yes_book.min_order_size}
+                   if yes_book else None,
+            'no': {'fetched_at': no_book.fetched_at, 'min_order_size': no_book.min_order_size}
+                  if no_book else None,
+        }, allow_nan=False),
     }
 
 

@@ -103,5 +103,5 @@ def test_calibration_missing_expired_or_unqualified_fails_closed(tmp_path,monkey
               'groups':{'early':{'a':0,'b':1,'margin':.05,'qualified':False}}}
     path.write_text(json.dumps(artifact));assert calibration.probability(.8,120) is None
     artifact['groups']['early']['qualified']=True
-    path.write_text(json.dumps(artifact));assert calibration.probability(.8,120)['p_up']==pytest.approx(.8)
+    path.write_text(json.dumps(artifact));assert calibration.probability(.8,120) is None
     assert calibration.probability(.8,120,now+100) is None

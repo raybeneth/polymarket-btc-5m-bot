@@ -14,6 +14,8 @@ process read the same file while the bot writes.
 Timestamps are stored as unix seconds (REAL, UTC).
 """
 import logging
+import json
+import math
 import os
 import sqlite3
 import threading
@@ -71,10 +73,19 @@ def init_schema() -> None:
     with _lock:
         conn = _get_conn()
         conn.executescript(ddl)
+        position_columns = {row[1] for row in conn.execute("PRAGMA table_info(positions)")}
+        for name, kind in (("remaining_shares", "REAL"), ("remaining_cost", "REAL"),
+                           ("realized_pnl", "REAL NOT NULL DEFAULT 0")):
+            if name not in position_columns:
+                conn.execute(f"ALTER TABLE positions ADD COLUMN {name} {kind}")
+        conn.execute("UPDATE positions SET remaining_shares=CASE WHEN status='OPEN' THEN shares ELSE 0 END, "
+                     "remaining_cost=CASE WHEN status='OPEN' THEN usd_size ELSE 0 END "
+                     "WHERE remaining_shares IS NULL")
         columns = {row[1] for row in conn.execute("PRAGMA table_info(market_snapshots)")}
         for name, kind in (("settlement_model", "TEXT"), ("price_to_beat", "REAL"),
                            ("twap_lookback_seconds", "INTEGER"), ("expected_twap", "REAL"),
-                           ("twap_stddev", "REAL"), ("known_twap_seconds", "REAL")):
+                           ("twap_stddev", "REAL"), ("known_twap_seconds", "REAL"),
+                           ("execution_context", "TEXT")):
             if name not in columns:
                 conn.execute(f"ALTER TABLE market_snapshots ADD COLUMN {name} {kind}")
     log.info(f"SQLite 表已就绪 ({SQLITE_PATH})")
@@ -87,18 +98,45 @@ def insert_open(pos: OpenPosition, mode: str, usd_size: float) -> None:
         INSERT INTO positions
             (order_id, market_id, token_id, side, mode, status,
              entry_price, shares, usd_size,
-             opened_at, market_end_ts)
+             opened_at, market_end_ts, remaining_shares, remaining_cost)
         VALUES
             (?, ?, ?, ?, ?, 'OPEN',
              ?, ?, ?,
-             ?, ?)
+             ?, ?, ?, ?)
         """,
         (
             pos.order_id, pos.market_id, pos.token_id, pos.side, mode,
             pos.entry_price, pos.shares, usd_size,
-            pos.opened_at, pos.market_end_ts or None,
+            pos.opened_at, pos.market_end_ts or None, pos.shares, usd_size,
         ),
     )
+
+
+def open_with_balance(pos, mode, cost):
+    with _lock:
+        conn = _get_conn()
+        conn.execute('BEGIN IMMEDIATE')
+        try:
+            insert_open(pos, mode, cost)
+            if mode == 'paper':
+                updated = conn.execute('UPDATE account_state SET balance=balance-? WHERE id=1 AND balance>=?',
+                                       (cost, cost))
+                if updated.rowcount != 1:
+                    raise ValueError('模拟账户余额未初始化或不足')
+            conn.execute('COMMIT')
+        except BaseException:
+            conn.execute('ROLLBACK')
+            raise
+
+
+def reserve_entry(decision_id, amount, market_id, order_id=None):
+    _execute('INSERT INTO entry_reservations VALUES (?,?,?) ON CONFLICT(decision_id) '
+             'DO UPDATE SET payload=excluded.payload',
+             (decision_id, amount, json.dumps(dict(market_id=market_id, order_id=order_id))))
+
+
+def release_entry(decision_id):
+    _execute('DELETE FROM entry_reservations WHERE decision_id=?', (decision_id,))
 
 
 def close_position(order_id: str, exit_price: float, exit_reason: str) -> Optional[dict]:
@@ -109,22 +147,92 @@ def close_position(order_id: str, exit_price: float, exit_reason: str) -> Option
     Returns {"pnl": float, "result": "WIN"|"LOSS"} or None if order_id unknown.
     """
     with _lock:
-        conn = _get_conn()
-        conn.execute(
-            """
-            UPDATE positions
-            SET exit_price = ?, closed_at = ?,
-                exit_reason = ?, status = 'CLOSED'
-            WHERE order_id = ?
-            """,
-            (exit_price, time.time(), exit_reason, order_id),
-        )
-        row = conn.execute(
-            "SELECT pnl, result FROM positions WHERE order_id = ?", (order_id,)
-        ).fetchone()
+        row = _fetchone("SELECT * FROM positions WHERE order_id=?", (order_id,))
+        if row is None:
+            return None
+        if row['status'] == 'OPEN':
+            apply_exit_fill(order_id, f'close:{order_id}', row['remaining_shares'],
+                            exit_price, 0, exit_reason)
+        row = _fetchone("SELECT pnl, result FROM positions WHERE order_id=?", (order_id,))
     if row is None or row["pnl"] is None:
         return None
     return {"pnl": float(row["pnl"]), "result": row["result"]}
+
+
+def apply_exit_fill(order_id, fill_id, shares, gross_price, fee, reason,
+                    sell_order_id=None, ts=None):
+    """Commit a unique fill, residual inventory and paper cash atomically."""
+    if (not all(math.isfinite(value) for value in (shares, gross_price, fee))
+            or shares <= 0 or not 0 <= gross_price <= 1 or fee < 0):
+        raise ValueError('无效退出成交')
+    timestamp = time.time() if ts is None else ts
+    with _lock:
+        conn = _get_conn()
+        conn.execute('BEGIN IMMEDIATE')
+        try:
+            if conn.execute('SELECT 1 FROM position_fills WHERE fill_id=?', (fill_id,)).fetchone():
+                conn.execute('COMMIT')
+                return None
+            position = conn.execute('SELECT * FROM positions WHERE order_id=?', (order_id,)).fetchone()
+            if position is None or position['status'] != 'OPEN':
+                raise ValueError('成交没有对应的未平仓仓位')
+            remaining = position['remaining_shares']
+            if shares > remaining + 1e-8:
+                raise ValueError('成交数量超过剩余持仓')
+            shares = min(shares, remaining)
+            cost = position['remaining_cost'] * shares / remaining
+            proceeds = shares * gross_price - fee
+            pnl = proceeds - cost
+            total_pnl = position['realized_pnl'] + pnl
+            remaining -= shares
+            closed = remaining <= 1e-8
+            conn.execute('INSERT INTO position_fills VALUES (?,?,?,?,?,?,?,?,?,?)',
+                         (fill_id, order_id, timestamp, shares, gross_price, fee, cost,
+                          pnl, reason, sell_order_id))
+            conn.execute('UPDATE positions SET remaining_shares=?, remaining_cost=?, realized_pnl=?, '
+                         'status=?, exit_price=?, closed_at=?, exit_reason=? WHERE order_id=?',
+                         (max(0, remaining), 0 if closed else position['remaining_cost']-cost,
+                          total_pnl, 'CLOSED' if closed else 'OPEN',
+                          position['entry_price'] + total_pnl/position['shares'] if closed else None,
+                          timestamp if closed else None, reason if closed else None, order_id))
+            if position['mode'] == 'paper':
+                conn.execute('UPDATE account_state SET balance=balance+?, updated_at=CURRENT_TIMESTAMP '
+                             'WHERE id=1', (proceeds,))
+            conn.execute('COMMIT')
+            return {'pnl': pnl, 'closed': closed, 'net_price': proceeds/shares}
+        except BaseException:
+            conn.execute('ROLLBACK')
+            raise
+
+
+def save_pending_exit(order_id, payload):
+    _execute('INSERT INTO pending_exits VALUES (?,?) ON CONFLICT(order_id) '
+             'DO UPDATE SET payload=excluded.payload',
+             (order_id, json.dumps(payload, allow_nan=False)))
+
+
+def delete_pending_exit(order_id):
+    _execute('DELETE FROM pending_exits WHERE order_id=?', (order_id,))
+
+
+def load_pending_exits():
+    return {row['order_id']: json.loads(row['payload'])
+            for row in _fetchall('SELECT * FROM pending_exits')}
+
+
+def realized_totals():
+    return dict(_fetchone('''
+      WITH realized AS (
+        SELECT ts, pnl FROM position_fills
+        UNION ALL
+        SELECT closed_at, pnl FROM positions p WHERE status='CLOSED'
+        AND NOT EXISTS (SELECT 1 FROM position_fills f WHERE f.order_id=p.order_id)
+      )
+      SELECT COALESCE(SUM(pnl),0) AS total_pnl,
+      COALESCE(SUM(CASE WHEN date(ts,'unixepoch')=date('now') THEN pnl ELSE 0 END),0) AS today_pnl,
+      COALESCE(SUM(CASE WHEN date(ts,'unixepoch')=date('now') AND pnl<0 THEN -pnl ELSE 0 END),0) AS today_losses
+      FROM realized
+    '''))
 
 
 def get_stats() -> dict:
@@ -148,23 +256,24 @@ def get_stats() -> dict:
     )
     today = _fetchone(
         """
-        SELECT COUNT(*) AS today_trades,
-               COALESCE(SUM(result='WIN'), 0)  AS today_wins,
-               COALESCE(SUM(result='LOSS'), 0) AS today_losses,
+        SELECT COALESCE(SUM(date(opened_at,'unixepoch')=date('now')),0) AS today_trades,
+               COALESCE(SUM(result='WIN' AND date(closed_at,'unixepoch')=date('now')), 0) AS today_wins,
+               COALESCE(SUM(result='LOSS' AND date(closed_at,'unixepoch')=date('now')), 0) AS today_losses,
                COALESCE(SUM(pnl), 0) AS today_pnl
         FROM positions
-        WHERE date(opened_at, 'unixepoch') = date('now')
         """
     )
+    totals = realized_totals()
     return {
         "total_trades": int(overall["total_trades"]),
         "wins": int(overall["wins"]),
         "losses": int(overall["losses"]),
-        "total_pnl": float(overall["total_pnl"]),
+        "total_pnl": float(totals["total_pnl"]),
         "today_trades": int(today["today_trades"]),
         "today_wins": int(today["today_wins"]),
         "today_losses": int(today["today_losses"]),
-        "today_pnl": float(today["today_pnl"]),
+        "today_pnl": float(totals["today_pnl"]),
+        "today_gross_loss": float(totals["today_losses"]),
     }
 
 
@@ -202,6 +311,23 @@ def get_recent_closed(limit: Optional[int] = 50) -> list[dict]:
         }
         for row in rows
     ]
+
+
+def realized_curve():
+    rows = _fetchall('''SELECT ts,pnl FROM position_fills
+      UNION ALL SELECT closed_at,pnl FROM positions p WHERE status='CLOSED'
+      AND NOT EXISTS (SELECT 1 FROM position_fills f WHERE f.order_id=p.order_id)
+      ORDER BY ts''')
+    series, running = [], 0.0
+    for row in rows:
+        running += row['pnl']
+        timestamp = int(row['ts'])
+        point = {'t': timestamp, 'v': round(running, 4)}
+        if series and series[-1]['t'] == timestamp:
+            series[-1] = point
+        else:
+            series.append(point)
+    return series
 
 
 def insert_log(ts: float, line: str) -> None:
@@ -252,8 +378,8 @@ def load_open_positions() -> list[OpenPosition]:
     """Reload still-OPEN positions on startup (crash/restart recovery)."""
     rows = _fetchall(
         """
-        SELECT order_id, market_id, token_id, side, entry_price, shares,
-               usd_size, opened_at, market_end_ts
+        SELECT order_id, market_id, token_id, side, entry_price, remaining_shares AS shares,
+               remaining_cost AS usd_size, realized_pnl, opened_at, market_end_ts
         FROM positions WHERE status='OPEN'
         """
     )
@@ -268,6 +394,7 @@ def load_open_positions() -> list[OpenPosition]:
             opened_at=float(row["opened_at"] or 0.0),
             order_id=row["order_id"],
             market_end_ts=float(row["market_end_ts"] or 0.0),
+            realized_pnl=float(row['realized_pnl']),
         )
         for row in rows
     ]
@@ -303,6 +430,7 @@ _SNAPSHOT_COLS = (
     'sigma_per_s', 'z', 'p_up', 'edge_yes', 'edge_no',
     'settlement_model', 'price_to_beat', 'twap_lookback_seconds',
     'expected_twap', 'twap_stddev', 'known_twap_seconds',
+    'execution_context',
 )
 _SNAPSHOT_BUF_MAX = 5000
 _snapshot_buf: list = []

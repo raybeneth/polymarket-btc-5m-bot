@@ -113,6 +113,8 @@ def entry_decision(market, yes_book, no_book, checks: Optional[list] = None, cas
         side_checks = [] if checks is not None else None
         cost = (book.best_ask + FEE_PER_SHARE) if book and book.best_ask else 1.0
         budget, sized_fair, risk = sizing.budget(probability, side, market.end_timestamp-now, cost, cash)
+        if side_checks is not None and budget <= 0:
+            side_checks.append(('risk', risk.get('reason', '剩余风险额度不足')))
         quote = buy_quote(book, sized_fair, budget, now, side_checks) if sized_fair is not None and budget > 0 else None
         audit.record(decision_id, market.market_id, "entry_evaluation", side=side,
                      valuation=valuation.details, risk=risk, budget=budget,
@@ -167,6 +169,14 @@ def _exit_quote(pos, book, now, *, risk_exit, details):
     if not 0 < limit < 1:
         return None
     details.update(minimum_sell_price=limit, reason="价值/风控报价检查")
-    quote = sweep(book.bids, pos.shares, limit, buy=False)
+    available = sum(level.size for level in book.bids
+                    if math.isfinite(level.size) and level.size > 0
+                    and math.isfinite(level.price) and limit <= level.price < 1)
+    shares = float(Decimal(str(min(pos.shares, available))).quantize(
+        Decimal('0.01'), rounding=ROUND_FLOOR))
+    if shares < max(book.min_order_size or 0, 0.01):
+        details['reason'] = '可退出数量低于最小下单量'
+        return None
+    quote = sweep(book.bids, shares, limit, buy=False)
     details["reason"] = "满足退出条件" if quote else "最低卖价以上买盘深度不足"
     return quote

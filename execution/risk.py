@@ -32,6 +32,7 @@ class OpenPosition:
     order_id: str
     market_end_ts: float = 0.0  # market resolution time (unix s); 0 = unknown (legacy)
     usd_size: float = 0.0  # capital committed at open — credited back (+ pnl) on close
+    realized_pnl: float = 0.0
 
 
 @dataclass
@@ -43,12 +44,14 @@ class RiskState:
     wins_today: int = 0
     losses_today: int = 0
     balance: float = 0.0  # paper-mode virtual account balance; synced from/to SQLite by callers
+    daily_losses: float = 0.0
 
     def _refresh_day(self) -> None:
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         if today != self._day_key:
             log.info(f"新的一天 {today} — 重置日盈亏（前值 {self.daily_pnl:+.2f}）")
             self.daily_pnl = 0.0
+            self.daily_losses = 0.0
             self._day_key = today
             self.trades_today = 0
             self.wins_today = 0
@@ -70,24 +73,32 @@ class RiskState:
         self.balance -= position.usd_size
 
     def record_close(self, market_id: str, exit_price: float) -> Optional[float]:
-        """Remove position and return realised P&L (None if not found)."""
-        for i, pos in enumerate(self.open_positions):
-            if pos.market_id == market_id:
-                pnl = (exit_price - pos.entry_price) * pos.shares
-                self.daily_pnl += pnl
-                self.balance += pos.usd_size + pnl
-                self.open_positions.pop(i)
-                if pnl > 0:
-                    self.wins_today += 1
-                else:
-                    self.losses_today += 1
-                log.info(
-                    f"平仓 {pos.side} {market_id[:12]}… "
-                    f"入场={pos.entry_price:.3f} 出场={exit_price:.3f} "
-                    f"盈亏={pnl:+.4f} 日累计={self.daily_pnl:+.4f} 余额={self.balance:.2f}"
-                )
-                return pnl
-        return None
+        position = self.position_for_market(market_id)
+        return self.record_exit(position.order_id, position.shares, exit_price) if position else None
+
+    def record_exit(self, order_id: str, shares: float, net_price: float) -> Optional[float]:
+        self._refresh_day()
+        position = next((item for item in self.open_positions if item.order_id == order_id), None)
+        if position is None:
+            return None
+        if not 0 < shares <= position.shares + 1e-8:
+            raise ValueError("退出数量超出剩余持仓")
+        shares = min(shares, position.shares)
+        cost = position.usd_size * shares / position.shares
+        pnl = shares * net_price - cost
+        self.daily_pnl += pnl
+        self.daily_losses += max(0, -pnl)
+        self.balance += shares * net_price
+        position.shares -= shares
+        position.usd_size -= cost
+        position.realized_pnl += pnl
+        if position.shares <= 1e-8:
+            self.open_positions.remove(position)
+            if position.realized_pnl > 0:
+                self.wins_today += 1
+            else:
+                self.losses_today += 1
+        return pnl
 
     def position_for_market(self, market_id: str) -> Optional[OpenPosition]:
         return next((p for p in self.open_positions if p.market_id == market_id), None)

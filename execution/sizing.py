@@ -4,6 +4,8 @@ from datetime import datetime, timezone
 from config import (PAPER_TRADING, PAPER_VALIDATION_BUDGET, EDGE_TRADE_BUDGET_USD,
                     RISK_SINGLE_FRACTION, RISK_TOTAL_FRACTION, RISK_DAILY_FRACTION,
                     MAX_DAILY_LOSS_USD)
+from config import (PAPER_VALIDATION_SINGLE_CAP, PAPER_VALIDATION_TOTAL_CAP,
+                    PAPER_VALIDATION_DAILY_CAP)
 from execution.risk import get_state
 from filters.calibration import probability
 from storage import db
@@ -12,6 +14,9 @@ from storage import db
 def budget(raw_probability, side, remaining, cost, cash=None):
     state = get_state()
     state._refresh_day()
+    reserved = db._fetchone('SELECT COALESCE(SUM(amount),0) FROM entry_reservations')[0]
+    if reserved > 0:
+        return 0.0, None, {'reason': '存在待确认买单，保留风险额度', 'reserved': reserved}
     cash = state.balance if PAPER_TRADING and cash is None else cash
     if cash is None or not math.isfinite(cash) or cash <= 0:
         return 0.0, None, {'reason': '账户资金未就绪'}
@@ -32,7 +37,8 @@ def budget(raw_probability, side, remaining, cost, cash=None):
                                                        MAX_DAILY_LOSS_USD, opening_equity)):
         return 0.0, None, {'reason': '资金限额无效'}
     available = min(EDGE_TRADE_BUDGET_USD, equity * RISK_SINGLE_FRACTION,
-                    equity * RISK_TOTAL_FRACTION - exposure, cash)
+                    equity * RISK_TOTAL_FRACTION - exposure, cash,
+                    daily_limit + min(0, state.daily_pnl) - exposure)
     details = dict(equity=equity, exposure=exposure, daily_limit=daily_limit)
     if state.daily_pnl <= -daily_limit:
         return 0.0, None, {**details, 'reason': '比例日亏损上限触发'}
@@ -42,8 +48,19 @@ def budget(raw_probability, side, remaining, cost, cash=None):
         if not PAPER_TRADING:
             return 0.0, None, {**details, 'reason': '缺少通过验证的校准概率，禁止实盘入场'}
         fair = raw_probability if side == 'YES' else 1-raw_probability
-        return max(0, min(available, PAPER_VALIDATION_BUDGET)), fair, {
-            **details, 'reason': '小额模拟验证', 'calibrated': False}
+        caps = (PAPER_VALIDATION_SINGLE_CAP, PAPER_VALIDATION_TOTAL_CAP, PAPER_VALIDATION_DAILY_CAP)
+        if not all(math.isfinite(value) and value > 0 for value in caps):
+            return 0.0, None, {**details, 'reason': '验证额度无效'}
+        losses = max(state.daily_losses, -state.daily_pnl, 0)
+        approved = max(0, min(available, PAPER_VALIDATION_BUDGET, PAPER_VALIDATION_SINGLE_CAP,
+                             PAPER_VALIDATION_TOTAL_CAP - exposure,
+                             PAPER_VALIDATION_DAILY_CAP - losses - exposure))
+        return approved, fair, {
+            **details, 'reason': '未校准模拟交易', 'calibrated': False,
+            'requested_budget': PAPER_VALIDATION_BUDGET, 'approved_budget': approved,
+            'validation_single_cap': PAPER_VALIDATION_SINGLE_CAP,
+            'validation_total_cap': PAPER_VALIDATION_TOTAL_CAP,
+            'validation_daily_cap': PAPER_VALIDATION_DAILY_CAP, 'consumed_losses': losses}
     fair = calibrated['p_up'] if side == 'YES' else 1-calibrated['p_up']
     conservative = max(0, fair - calibrated['margin'])
     if not math.isfinite(cost) or not 0 < cost < 1:

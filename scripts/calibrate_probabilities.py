@@ -7,6 +7,10 @@ import math
 import sqlite3
 import time
 from pathlib import Path
+try:
+    from scripts.export_reader import open_export, sha256
+except ModuleNotFoundError:
+    from export_reader import open_export, sha256
 
 MODEL = 'twap60_arithmetic_diffusion'
 
@@ -52,61 +56,26 @@ def metrics(rows, predict):
                 for i in range(10) for g in [[(p,y) for p,y in pairs if i/10<=p<(i+1)/10]]]}
 
 
-def build(db):
-    db.row_factory = sqlite3.Row
-    rows = [dict(r) for r in db.execute('''
-      SELECT s.*, o.outcome FROM market_snapshots s JOIN market_outcomes o
-      ON s.window_start=o.window_start AND s.market_id=o.market_id
-      WHERE s.settlement_model=? AND s.price_to_beat>0 AND s.p_up BETWEEN 0 AND 1
-      AND s.secs_to_expiry>0 ORDER BY s.ts''', (MODEL,))]
-    # One observation per market per horizon, chosen without consulting outcome.
-    selected = {}
-    for r in rows:
-        if not all(isinstance(r.get(k),(int,float)) and math.isfinite(r[k])
-                   for k in ('p_up','secs_to_expiry','ts')):
-            continue
-        key = (r['window_start'], bucket(r['secs_to_expiry']))
-        if key not in selected:
-            r['y'] = int(r['outcome']=='UP')
-            selected[key] = r
-    windows = sorted({key[0] for key in selected})
-    n = len(windows)
-    train_end, validation_end = int(n*.6), int(n*.8)
-    partitions = [set(windows[:train_end]),set(windows[train_end:validation_end]),set(windows[validation_end:])]
-    output = {'version':1,'model':MODEL,'trained_at':time.time(),
-              'test_end':max(windows, default=0)+300,'expires_at':time.time()+7*86400,
-              'market_counts':[len(p) for p in partitions], 'groups':{}}
-    pooled = [r for (window,_),r in selected.items() if window in partitions[0]]
-    for horizon in ('early','middle','late'):
-        groups = [[r for (window,b),r in selected.items() if b==horizon and window in part] for part in partitions]
-        train, validation, test = groups
-        a,b = fit(train if len(train)>=200 else pooled)
-        calibrated = lambda r: logistic(a+b*logit(r['p_up']))
-        residuals = [abs(r['y']-calibrated(r)) for r in validation]
-        # Conservative validation diagnostic, never an automatic live approval.
-        margin = min(.49, math.sqrt(math.log(40)/(2*max(1,len(validation)))))
-        baseline = [r for r in test if r.get('yes_bid') is not None and r.get('yes_ask') is not None]
-        output['groups'][horizon] = {'a':a,'b':b,'margin':margin,'qualified':False,
-          'reason':'需独立费用/深度/退出回放验证，禁止自动启用实盘',
-          'counts':list(map(len,groups)), 'pooled_fit':len(train)<200,
-          'validation':metrics(validation,calibrated), 'test':metrics(test,calibrated),
-          'raw_test':metrics(test,lambda r:r['p_up']),
-          'paired_model_test':metrics(baseline,calibrated),
-          'market_baseline_test':metrics(baseline,lambda r:(r['yes_bid']+r['yes_ask'])/2)}
-    return output
-
-
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--db',required=True)
     parser.add_argument('--output',required=True)
     args=parser.parse_args()
     source=Path(args.db).resolve()
-    with sqlite3.connect(source.as_uri()+'?mode=ro',uri=True) as db:
+    with open_export(source) as db:
         result=build(db)
+    result['source_sha256'] = sha256(source)
+    result['script_sha256'] = sha256(__file__)
+    result['implementation_sha256'] = sha256(Path(__file__).with_name('calibration_report.py'))
     Path(args.output).write_text(json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False))
     print('markets train/validation/test:',result['market_counts'])
     print('候选校准文件已生成；各组 qualified=false，不自动授权交易。')
+
+
+try:
+    from scripts.calibration_report import build
+except ModuleNotFoundError:
+    from calibration_report import build
 
 
 if __name__=='__main__':
