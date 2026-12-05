@@ -161,6 +161,21 @@ async def _handle_api_state(request: web.Request) -> web.Response:
     return web.json_response(_get_snapshot())
 
 
+async def _handle_ai_status(request):
+    import config
+    from storage import db
+    from web import ai_analysis
+    rows = await asyncio.to_thread(db._fetchall,
+        'SELECT day,mode,status,created_at,updated_at,threshold,model,report,error FROM ai_reports WHERE mode=? ORDER BY created_at DESC LIMIT 14',
+        ('paper' if config.PAPER_TRADING else 'live',))
+    return web.json_response(dict(enabled=config.AI_ANALYSIS_ENABLED,
+        configured=bool(config.AI_ANALYSIS_API_KEY),model=await asyncio.to_thread(ai_analysis.model_id),
+        threshold=config.AI_ANALYSIS_LOSS_THRESHOLD,reports=[dict(row) for row in rows]),
+        headers={'Cache-Control':'no-store'})
+
+
+
+
 # ── DISABLED 2026-08-01: BTC/USDT candlestick chart module removed ──────────
 # Both endpoints below existed solely to feed the dashboard's BTC chart:
 #   /api/klines — 5m candle history, polled by the frontend every 60s
@@ -320,10 +335,13 @@ async def start_web_server() -> None:
     """Start aiohttp web server as a background task in the running event loop."""
     _start_log_writer()  # begin persisting dashboard log lines to SQLite
     app = web.Application()
+    from web import ai_analysis
+    app.cleanup_ctx.append(ai_analysis.lifecycle)
     app.cleanup_ctx.append(_health_monitor.lifecycle)
     app.router.add_get("/", _handle_index)
     app.router.add_get("/avatar.png", _handle_avatar)
     app.router.add_get("/api/state", _handle_api_state)
+    app.router.add_get('/api/ai/status', _handle_ai_status)
     # BTC chart endpoints disabled — see the commented handlers above.
     # app.router.add_get("/api/klines", _handle_api_klines)
     # app.router.add_get("/api/price", _handle_api_price)

@@ -172,3 +172,16 @@ CREATE TABLE IF NOT EXISTS pending_exits (
 CREATE TABLE IF NOT EXISTS entry_reservations (
  decision_id TEXT PRIMARY KEY, amount REAL NOT NULL, payload TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS ai_reports (
+ day TEXT NOT NULL, mode TEXT NOT NULL, status TEXT NOT NULL,
+ created_at REAL NOT NULL, updated_at REAL NOT NULL, threshold REAL NOT NULL,
+ model TEXT NOT NULL, evidence TEXT NOT NULL, report TEXT NOT NULL DEFAULT '',
+ error TEXT NOT NULL DEFAULT '', PRIMARY KEY(day,mode)
+);
+CREATE TABLE IF NOT EXISTS ai_settings (
+ id INTEGER PRIMARY KEY CHECK(id=1), model TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS ai_attempts (
+ day TEXT NOT NULL, mode TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
+ PRIMARY KEY(day,mode)
+);

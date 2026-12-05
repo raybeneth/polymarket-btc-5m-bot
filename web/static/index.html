@@ -233,6 +233,37 @@
     -webkit-tap-highlight-color: transparent;
   }
   .modal-close:hover { color: var(--text); }
+  .history-header-actions { display: flex; align-items: center; gap: 12px; }
+  .ai-report-trigger {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 10px; border: 1px solid rgba(167, 139, 250, .45);
+    border-radius: 8px; color: #ddd6fe; font-size: 11px; font-weight: 600;
+    background: linear-gradient(120deg, rgba(124, 58, 237, .2), rgba(59, 130, 246, .12));
+    cursor: pointer; white-space: nowrap;
+  }
+  .ai-report-trigger:hover { border-color: #a78bfa; background-color: rgba(124, 58, 237, .2); }
+  .ai-report-trigger:focus-visible { outline: 2px solid #a78bfa; outline-offset: 3px; }
+  .ai-report-trigger svg { width: 15px; height: 15px; }
+  .ai-report-dialog {
+    width: min(880px, calc(100vw - 24px)); max-width: none;
+    max-height: 85vh; max-height: 85dvh; margin: auto; box-sizing: border-box;
+    padding: 20px; border: 1px solid var(--border); border-radius: 12px;
+    background: var(--card); color: var(--text); overflow-y: auto;
+  }
+  .ai-report-dialog::backdrop { background: rgba(0, 0, 0, .7); }
+  .ai-report-dialog p { font-size: 12px; line-height: 1.7; overflow-wrap: anywhere; }
+  .ai-report-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+  .ai-report-actions button, .ai-report-actions select {
+    max-width: 100%; min-width: 0; padding: 7px 10px; border: 1px solid var(--border);
+    border-radius: 6px; background: var(--card); color: var(--text); font-size: 12px;
+  }
+  .ai-report-actions button { cursor: pointer; }
+  .ai-report-actions button:disabled { opacity: .5; cursor: wait; }
+  .ai-report-text {
+    width: 100%; box-sizing: border-box; min-height: 280px; height: 42vh;
+    background: var(--card); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 12px; white-space: pre-wrap; font-size: 13px; line-height: 1.7;
+  }
   .modal-body {
     font-size: 12.5px;
     line-height: 1.9;
@@ -1032,7 +1063,13 @@
   <div class="section position-history-section">
     <div class="section-header">
       <span class="section-title">Position History</span>
-      <span style="color:var(--text-dim);font-size:10px" id="histCount">0</span>
+      <div class="history-header-actions">
+        <span style="color:var(--text-dim);font-size:10px" id="histCount">0</span>
+        <button type="button" class="ai-report-trigger" id="aiOpen" aria-haspopup="dialog" aria-controls="aiDialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m12 3 2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5L12 3Z"/><path d="M20 2v4M18 4h4"/></svg>
+          <span>AI 分析</span>
+        </button>
+      </div>
     </div>
     <div class="history-container" id="historyContainer">
       <table class="positions-table">
@@ -1050,6 +1087,20 @@
 
 
 
+<dialog class="ai-report-dialog" id="aiDialog" aria-labelledby="aiDialogTitle">
+  <div class="modal-header">
+    <span class="modal-title" id="aiDialogTitle">AI 每日亏损分析</span>
+    <button type="button" class="modal-close" id="aiClose" aria-label="关闭 AI 分析报告" autofocus>&times;</button>
+  </div>
+  <p id="aiStatus">正在读取分析状态…</p>
+  <p style="color:var(--text-dim)">达到日净亏损阈值后自动生成一份报告。交易日北京时间 08:00 切换；报告仅提供建议，可复制给本地 AI 审核。</p>
+  <div class="ai-report-actions">
+    <button type="button" id="aiCopy">复制报告</button>
+  </div>
+  <p id="aiMessage" role="status"></p>
+  <textarea id="aiReport" class="ai-report-text" readonly aria-label="AI分析报告正文"></textarea>
+</dialog>
+<script src="/static/ai_analysis.js" defer></script>
 <script>
 const $ = id => document.getElementById(id);
 
