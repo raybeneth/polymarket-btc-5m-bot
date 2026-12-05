@@ -9,9 +9,14 @@ from config import (
     EDGE_MAX_BOOK_AGE_SECONDS, EDGE_MIN_ENTRY_REMAINING,
     EDGE_TRADE_BUDGET_USD, EDGE_EXIT_MARGIN, FAIR_VALUE_MIN_EDGE,
     FEE_PER_SHARE, SPREAD_MAX_ALLOWED, PAPER_TRADING, TradeDecision,
+    EDGE_EXIT_CONFIRM_BOOKS, EDGE_EXIT_CONFIRM_SECONDS,
 )
 from filters import fair_value
 from execution import sizing, audit
+from execution.confirmation import Confirmation
+
+
+_exit_confirmations = {}
 
 
 @dataclass(frozen=True)
@@ -144,6 +149,26 @@ def entry_decision(market, yes_book, no_book, checks: Optional[list] = None, cas
 def exit_quote(pos, book, now: float, *, risk_exit: bool = False, decision_id=None) -> Optional[Quote]:
     details = {"reason": "盘口、时间或参数无效"}
     quote = _exit_quote(pos, book, now, risk_exit=risk_exit, details=details)
+    for key, (_, tracker) in list(_exit_confirmations.items()):
+        if now-tracker.previous > 5:
+            _exit_confirmations.pop(key, None)
+    if quote is None or risk_exit:
+        _exit_confirmations.pop(pos.order_id, None)
+    elif EDGE_EXIT_CONFIRM_BOOKS != 1 or EDGE_EXIT_CONFIRM_SECONDS != 0:
+        valid = (EDGE_EXIT_CONFIRM_BOOKS >= 1 and math.isfinite(EDGE_EXIT_CONFIRM_SECONDS)
+                 and EDGE_EXIT_CONFIRM_SECONDS >= 0)
+        signature = (pos.market_id, pos.opened_at, pos.shares)
+        previous_signature, tracker = _exit_confirmations.get(pos.order_id, (None, Confirmation()))
+        if previous_signature != signature:
+            tracker = Confirmation()
+        confirmed = valid and tracker.observe(now, book.fetched_at,
+                                              EDGE_EXIT_CONFIRM_BOOKS, EDGE_EXIT_CONFIRM_SECONDS)
+        _exit_confirmations[pos.order_id] = (signature, tracker)
+        details.update(confirmation_count=tracker.count, confirmation_required=EDGE_EXIT_CONFIRM_BOOKS,
+                       confirmation_seconds=EDGE_EXIT_CONFIRM_SECONDS, confirmation_passed=confirmed)
+        if not confirmed:
+            details['reason'] = '等待连续可执行盘口确认' if valid else '退出确认参数无效'
+            quote = None
     audit.record(decision_id or audit.new_id(), pos.market_id, "exit_evaluation",
                  order_id=pos.order_id, position=pos, evaluated_at=now,
                  book=audit.book_data(book), risk_exit=risk_exit, fee=FEE_PER_SHARE,

@@ -5,7 +5,7 @@ from config import (PAPER_TRADING, PAPER_VALIDATION_BUDGET, EDGE_TRADE_BUDGET_US
                     RISK_SINGLE_FRACTION, RISK_TOTAL_FRACTION, RISK_DAILY_FRACTION,
                     MAX_DAILY_LOSS_USD)
 from config import (PAPER_VALIDATION_SINGLE_CAP, PAPER_VALIDATION_TOTAL_CAP,
-                    PAPER_VALIDATION_DAILY_CAP)
+                    PAPER_VALIDATION_DAILY_CAP, PAPER_VALIDATION_MARGIN)
 from execution.risk import get_state
 from filters.calibration import probability
 from storage import db
@@ -48,6 +48,9 @@ def budget(raw_probability, side, remaining, cost, cash=None):
         if not PAPER_TRADING:
             return 0.0, None, {**details, 'reason': '缺少通过验证的校准概率，禁止实盘入场'}
         fair = raw_probability if side == 'YES' else 1-raw_probability
+        if not math.isfinite(PAPER_VALIDATION_MARGIN) or not 0 <= PAPER_VALIDATION_MARGIN < .5:
+            return 0.0, None, {**details, 'reason': '验证概率缓冲无效'}
+        conservative = max(0, fair - PAPER_VALIDATION_MARGIN)
         caps = (PAPER_VALIDATION_SINGLE_CAP, PAPER_VALIDATION_TOTAL_CAP, PAPER_VALIDATION_DAILY_CAP)
         if not all(math.isfinite(value) and value > 0 for value in caps):
             return 0.0, None, {**details, 'reason': '验证额度无效'}
@@ -55,8 +58,10 @@ def budget(raw_probability, side, remaining, cost, cash=None):
         approved = max(0, min(available, PAPER_VALIDATION_BUDGET, PAPER_VALIDATION_SINGLE_CAP,
                              PAPER_VALIDATION_TOTAL_CAP - exposure,
                              PAPER_VALIDATION_DAILY_CAP - losses - exposure))
-        return approved, fair, {
+        return approved, conservative, {
             **details, 'reason': '未校准模拟交易', 'calibrated': False,
+            'raw_fair': fair, 'conservative_probability': conservative,
+            'heuristic_margin': PAPER_VALIDATION_MARGIN,
             'requested_budget': PAPER_VALIDATION_BUDGET, 'approved_budget': approved,
             'validation_single_cap': PAPER_VALIDATION_SINGLE_CAP,
             'validation_total_cap': PAPER_VALIDATION_TOTAL_CAP,

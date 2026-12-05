@@ -19,6 +19,9 @@ def isolated(tmp_path, monkeypatch):
     monkeypatch.setattr(sizing, 'PAPER_TRADING', True)
     monkeypatch.setattr(sizing, 'EDGE_TRADE_BUDGET_USD', 300)
     monkeypatch.setattr(sizing, 'PAPER_VALIDATION_BUDGET', 5)
+    monkeypatch.setattr(sizing, 'RISK_DAILY_FRACTION', .02)
+    monkeypatch.setattr(sizing, 'RISK_SINGLE_FRACTION', .005)
+    monkeypatch.setattr(sizing, 'RISK_TOTAL_FRACTION', .01)
     monkeypatch.setattr(sizing, 'probability', lambda *args: None)
     state = RiskState(balance=10000)
     monkeypatch.setattr(sizing, 'get_state', lambda: state)
@@ -73,6 +76,9 @@ def test_live_requires_validated_probability(isolated,monkeypatch):
 
 
 def test_audit_reproduces_exit_threshold(monkeypatch):
+    monkeypatch.setattr(edge, 'EDGE_EXIT_CONFIRM_BOOKS', 1)
+    monkeypatch.setattr(edge, 'EDGE_EXIT_CONFIRM_SECONDS', 0)
+    monkeypatch.setattr(edge, '_exit_confirmations', {})
     from feeds.polymarket_clob import OrderBook,BookLevel
     from config import Valuation
     now=time.time()

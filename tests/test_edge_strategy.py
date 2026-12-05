@@ -31,6 +31,10 @@ def setup(monkeypatch, tmp_path):
     monkeypatch.setattr(edge, "FAIR_VALUE_MIN_EDGE", 0.03)
     monkeypatch.setattr(order_manager, "FAIR_VALUE_MIN_EDGE", 0.03)
     monkeypatch.setattr(edge, "EDGE_EXIT_MARGIN", 0.02)
+    monkeypatch.setattr(edge, "EDGE_EXIT_CONFIRM_BOOKS", 1)
+    monkeypatch.setattr(edge, "EDGE_EXIT_CONFIRM_SECONDS", 0)
+    monkeypatch.setattr(edge, "_exit_confirmations", {})
+    monkeypatch.setattr(sizing, "PAPER_VALIDATION_MARGIN", 0.02)
     probability = {"up": 0.65, "valid": True}
 
     def valuation(end, side, ask, **kwargs):
@@ -100,7 +104,7 @@ def test_selects_no_from_settlement_probability(setup):
     decision = edge.entry_decision(market, book(now), book(now, "no"))
     assert decision.side == "NO"
     assert decision.trade_size_usd == 5
-    assert decision.net_edge == pytest.approx(0.65 - 0.5 - 0.01)
+    assert decision.net_edge == pytest.approx(0.65 - 0.02 - 0.5 - 0.01)
 
 
 def test_compares_both_sides_net_edge(setup):
@@ -180,7 +184,8 @@ def test_exit_uses_full_position_depth_and_net_value(setup):
     assert quote.limit >= 0.65 + 0.01 + 0.02 - 1e-12
     assert quote.average == pytest.approx((2 * 0.70 + 6 * 0.69) / 8)
     current.bids = [BookLevel(0.70, 2), BookLevel(0.66, 100)]
-    assert edge.exit_quote(pos, current, now).shares == 2
+    current.fetched_at = now + 1
+    assert edge.exit_quote(pos, current, now + 1).shares == 2
 
 
 def test_last_thirty_seconds_does_not_force_sale(setup):

@@ -26,7 +26,13 @@ def paired_interval(rows, predict, baseline):
                 interpretation='负值表示校准模型 Brier 更好；区间跨零则证据不足')
 
 
-def build(connection):
+def build(connection, fee_per_share=0.0):
+    try:
+        from scripts.entry_validation import diagnose
+    except ModuleNotFoundError:
+        from entry_validation import diagnose
+    if not math.isfinite(fee_per_share) or fee_per_share < 0:
+        raise ValueError('费用必须为非负有限数')
     try:
         from scripts.calibrate_probabilities import fit, metrics, logistic, logit
     except ModuleNotFoundError:
@@ -110,6 +116,8 @@ def build(connection):
             label_delay_exclusions=[len(groups[0])-len(train),len(groups[1])-len(validation)],
             minimum_sample_gate=len(train)>=200 and len(validation)>=50 and len(test)>=50,
             pooled_fit=False,validation=metrics(validation,calibrated),test=metrics(test,calibrated),
+            entry_diagnostics={name: diagnose(rows, fee_per_share)
+                               for name, rows in (('train', train), ('validation', validation), ('test', test))},
             raw_test=metrics(test,lambda row: row['p_up']),paired_model_test=metrics(paired,calibrated),
             market_baseline_test=metrics(paired,baseline),paired_brier_interval=paired_interval(paired,calibrated,baseline),
             rolling=rolling,observations=[dict(window_start=row['window_start'],market_id=row['market_id'],

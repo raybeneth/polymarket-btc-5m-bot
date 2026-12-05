@@ -1,0 +1,5502 @@
+{
+  "version": 2,
+  "model": "twap60_arithmetic_diffusion",
+  "trained_at": 1796481229.848259,
+  "test_end": 1796479200,
+  "expires_at": 1797084000,
+  "targets": {
+    "early": 180,
+    "middle": 45,
+    "late": 20
+  },
+  "sample_tolerance_seconds": 5,
+  "market_counts": [
+    38,
+    13,
+    13
+  ],
+  "split_windows": [
+    [
+      1796460000,
+      1796460300,
+      1796460600,
+      1796460900,
+      1796461200,
+      1796461500,
+      1796461800,
+      1796462100,
+      1796462400,
+      1796462700,
+      1796463000,
+      1796463300,
+      1796463600,
+      1796463900,
+      1796464200,
+      1796464500,
+      1796464800,
+      1796465100,
+      1796465400,
+      1796465700,
+      1796466000,
+      1796466300,
+      1796466600,
+      1796466900,
+      1796467200,
+      1796467500,
+      1796467800,
+      1796468100,
+      1796468400,
+      1796468700,
+      1796469000,
+      1796469300,
+      1796469600,
+      1796469900,
+      1796470200,
+      1796470500,
+      1796470800,
+      1796471100
+    ],
+    [
+      1796471400,
+      1796471700,
+      1796472000,
+      1796472300,
+      1796472600,
+      1796472900,
+      1796473200,
+      1796473500,
+      1796473800,
+      1796474100,
+      1796474400,
+      1796474700,
+      1796475000
+    ],
+    [
+      1796475300,
+      1796475600,
+      1796475900,
+      1796476200,
+      1796476500,
+      1796476800,
+      1796477100,
+      1796477400,
+      1796477700,
+      1796478000,
+      1796478300,
+      1796478600,
+      1796478900
+    ]
+  ],
+  "coverage": [
+    {
+      "window_start": 1796460000,
+      "market_id": "0x01782b76390f9abfa5758fd24815339430000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 11,
+      "horizons": [
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796460300,
+      "market_id": "0x011a984988d9c59707a0e9d22bc55d20b1000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 113,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796460600,
+      "market_id": "0x01e7d7db789272e9b743c44897a85fdfa9000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 93,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796460900,
+      "market_id": "0x01186adb22bb87208dc8b41fcd43874a3e000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 79,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796461200,
+      "market_id": "0x01d13c4a92b747b1fdafc71846169bbb20000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 76,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796461500,
+      "market_id": "0x01b332c3096f0b839523deecc9e971f113000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 85,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796461800,
+      "market_id": "0x014a702c9da72875e800356edc483afa32000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 79,
+      "horizons": [
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796462100,
+      "market_id": "0x0149965249de261418a780c34c0d7d355a000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 83,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796462400,
+      "market_id": "0x01431f22312c436193c446d9f2049abe48000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 81,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796462700,
+      "market_id": "0x01f3e75e5e3c227972989d2eb362962ad9000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 118,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796463000,
+      "market_id": "0x01e6ad01b377eba54b5bd15fecb81c9e8d000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 113,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796463300,
+      "market_id": "0x01c0167b680cfd3fa6da8d00a634d92c06000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 115,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796463600,
+      "market_id": "0x015584a682c8413bb852cca65297cc438f000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 107,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796463900,
+      "market_id": "0x01463ea894479cddc29953a7ba56dcd542000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 113,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796464200,
+      "market_id": "0x0123bffbad7b51a9d7bc93b480bcc2da5f000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 112,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796464500,
+      "market_id": "0x0154d4ceb4e660cf944b6d079310deb48a000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 112,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796464800,
+      "market_id": "0x019c77906a70516f7ec9fc1abee1a90081000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 81,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796465100,
+      "market_id": "0x017a4b3a8e7465e361b57305b39dd58210000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 85,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796465400,
+      "market_id": "0x012721ada0b93cd3ea8dedff4f1d1a040c000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 81,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796465700,
+      "market_id": "0x01daeaa237a7f73a8ae06e028d7c5cc2f7000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 73,
+      "horizons": [
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796466000,
+      "market_id": "0x012ac69bc0fb93815dda14fde20f5b777e000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 120,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796466300,
+      "market_id": "0x015bdf793f395a487540afc1bae74b59b6000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 69,
+      "horizons": [
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796466600,
+      "market_id": "0x01f70ef8212d888d3d8433acfdefef4bf5000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 104,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796466900,
+      "market_id": "0x01aaee65aa5fccae760282c47328b4578b000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 105,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796467200,
+      "market_id": "0x01d7c370341720217a0e76bc36b7d4e307000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 103,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796467500,
+      "market_id": "0x0153a9faf29bee18977d037fc9d0614ce2000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 115,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796467800,
+      "market_id": "0x01fad85913e7eb81fcc2d7e5e943f01078000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 82,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796468100,
+      "market_id": "0x01db458c344268c0d9a93f22e7c3f130a5000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 101,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796468400,
+      "market_id": "0x019fce1e6a6e1df9b8606360bf0f211894000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 93,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796468700,
+      "market_id": "0x0149e7d286ffb21f68a0c314c2274ea5f1000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 87,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796469000,
+      "market_id": "0x01631372a7ebedbf413336968ba422df93000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 79,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796469300,
+      "market_id": "0x0144eb8e2fc560c3442b6e79422864f330000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 112,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796469600,
+      "market_id": "0x01c225cb267ff7bd226c9497ab71e0230b000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 110,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796469900,
+      "market_id": "0x01ec9fe04e69643f03eae4b6d39de9af48000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 80,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796470200,
+      "market_id": "0x012c660c93c49239ec3e226425bd82617c000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 78,
+      "horizons": [
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796470500,
+      "market_id": "0x01d86d50e6eec4ce94b85d5dde81066d5d000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 82,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796470800,
+      "market_id": "0x01fbb478979de881d78fca5fed512f5455000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 80,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796471100,
+      "market_id": "0x013699e2037da02eb64eec9c828eda64cf000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 121,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796471400,
+      "market_id": "0x01954e9cb0117204c9c1ff056bd6de378c000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 75,
+      "horizons": [
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796471700,
+      "market_id": "0x015c408eaa674c79a3230ae52c9c83421c000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 87,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796472000,
+      "market_id": "0x01100647bcd03c707947db370df35ed7e1000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 120,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796472300,
+      "market_id": "0x01ca44102615e18e6c753d99f622f20e07000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 118,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796472600,
+      "market_id": "0x015d70af740751bd48381e7c32119b9c63000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 116,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796472900,
+      "market_id": "0x011aa61d1ad8bb2e8d99c33b565cf5f46e000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 114,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796473200,
+      "market_id": "0x0107a31922de1eb47cdc01b8239d2d1914000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 112,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796473500,
+      "market_id": "0x01c8463c88802f8402c91fc6c0610c1e15000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 87,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796473800,
+      "market_id": "0x01e6a00bfdf4452f80f48afbca69d6ecb0000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 79,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796474100,
+      "market_id": "0x0186ca47f14c5763a089607965c3de2a18000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 118,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796474400,
+      "market_id": "0x01d71d459235c8eed3f2937a05cbd0cf91000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 83,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796474700,
+      "market_id": "0x01958fdcb53525914fe58cdf2c2d240f22000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 74,
+      "horizons": [
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796475000,
+      "market_id": "0x017990766f64968ac1c80e7c09e89be723000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 77,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796475300,
+      "market_id": "0x010cbeeb5b2ad09385c7eb3a82833ecbcf000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 113,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796475600,
+      "market_id": "0x0180b27e5cd16bd6bda02ada3c8ae28cea000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 113,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796475900,
+      "market_id": "0x0123d1dc875b540d5338f5b4934b706694000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 115,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796476200,
+      "market_id": "0x01f0ad7147ea44017a49e0494e0ee3e93f000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 120,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796476500,
+      "market_id": "0x011bf3ac61f1c9e198de54b0051d58f694000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 107,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796476800,
+      "market_id": "0x0162384604f3e2c1fc8e4efb7c9911e534000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 84,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796477100,
+      "market_id": "0x01f23d93bcf4f4416fa9dd6f8d3da2bc56000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 80,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796477400,
+      "market_id": "0x01349484910a3a699d8c7c0bc94ed1d139000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 85,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796477700,
+      "market_id": "0x01858f52df50292aff1899e1a9672e98ba000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 75,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796478000,
+      "market_id": "0x0103ef8366dc3a899f69dce7ea1cbb7858000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 73,
+      "horizons": [
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796478300,
+      "market_id": "0x014838814a83170905b596e1ddd58aa2f7000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 74,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796478600,
+      "market_id": "0x011a2942fe5f88f7bf9ec4d599ba9de55d000000000000000000000000000000",
+      "reason": "eligible",
+      "valid_snapshots": 118,
+      "horizons": [
+        "early",
+        "middle",
+        "late"
+      ]
+    },
+    {
+      "window_start": 1796478900,
+      "market_id": "0x015512bc0ac5687f597e03b8da8974313f000000000000000000000000000000",
+      "reason": "missing_outcome",
+      "valid_snapshots": 0,
+      "horizons": []
+    }
+  ],
+  "groups": {
+    "early": {
+      "a": -0.4194176389193869,
+      "b": 1.062467672320711,
+      "margin": null,
+      "qualified": false,
+      "reason": "候选模型：样本及独立交易验证未批准",
+      "counts": [
+        32,
+        10,
+        11
+      ],
+      "label_delay_exclusions": [
+        1,
+        1
+      ],
+      "minimum_sample_gate": false,
+      "pooled_fit": false,
+      "validation": {
+        "n": 10,
+        "brier": 0.2363490401761056,
+        "log_loss": 0.6860579549547864,
+        "reliability": [
+          {
+            "range": [
+              0.0,
+              0.1
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.1,
+              0.2
+            ],
+            "n": 6,
+            "predicted": 0.13706526348931422,
+            "observed": 0.3333333333333333
+          },
+          {
+            "range": [
+              0.2,
+              0.3
+            ],
+            "n": 1,
+            "predicted": 0.288041936786905,
+            "observed": 0.0
+          },
+          {
+            "range": [
+              0.3,
+              0.4
+            ],
+            "n": 1,
+            "predicted": 0.39598848139447873,
+            "observed": 1.0
+          },
+          {
+            "range": [
+              0.4,
+              0.5
+            ],
+            "n": 1,
+            "predicted": 0.4035611811088773,
+            "observed": 1.0
+          },
+          {
+            "range": [
+              0.5,
+              0.6
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.6,
+              0.7
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.7,
+              0.8
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.8,
+              0.9
+            ],
+            "n": 1,
+            "predicted": 0.8318279362025669,
+            "observed": 1.0
+          },
+          {
+            "range": [
+              0.9,
+              1.0
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          }
+        ]
+      },
+      "test": {
+        "n": 11,
+        "brier": 0.2320296883305046,
+        "log_loss": 0.6631583670091145,
+        "reliability": [
+          {
+            "range": [
+              0.0,
+              0.1
+            ],
+            "n": 1,
+            "predicted": 0.024071894553656756,
+            "observed": 0.0
+          },
+          {
+            "range": [
+              0.1,
+              0.2
+            ],
+            "n": 1,
+            "predicted": 0.18191616460954696,
+            "observed": 1.0
+          },
+          {
+            "range": [
+              0.2,
+              0.3
+            ],
+            "n": 2,
+            "predicted": 0.24979743912105937,
+            "observed": 0.0
+          },
+          {
+            "range": [
+              0.3,
+              0.4
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.4,
+              0.5
+            ],
+            "n": 1,
+            "predicted": 0.4217196202452125,
+            "observed": 1.0
+          },
+          {
+            "range": [
+              0.5,
+              0.6
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.6,
+              0.7
+            ],
+            "n": 3,
+            "predicted": 0.6300102870141523,
+            "observed": 0.6666666666666666
+          },
+          {
+            "range": [
+              0.7,
+              0.8
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.8,
+              0.9
+            ],
+            "n": 1,
+            "predicted": 0.8883401463064391,
+            "observed": 0.0
+          },
+          {
+            "range": [
+              0.9,
+              1.0
+            ],
+            "n": 2,
+            "predicted": 0.9456065669526137,
+            "observed": 1.0
+          }
+        ]
+      },
+      "entry_diagnostics": {
+        "train": {
+          "policies": {
+            "raw": {
+              "summary": {
+                "n": 17,
+                "mean_probability": 0.6791336528414827,
+                "win_rate": 0.5294117647058824,
+                "mean_model_edge": 0.05442777048854144,
+                "mean_settlement_edge": -0.09529411764705883,
+                "model_brier": 0.18852221759587492,
+                "market_brier": 0.17375294117647064
+              },
+              "by_price": {
+                "0.00-0.50": {
+                  "n": 3,
+                  "mean_probability": 0.24243816537592644,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.04910483204259312,
+                  "mean_settlement_edge": -0.19333333333333336,
+                  "model_brier": 0.07306548211345008,
+                  "market_brier": 0.04474166666666667
+                },
+                "0.50-0.70": {
+                  "n": 7,
+                  "mean_probability": 0.6663413511113137,
+                  "win_rate": 0.42857142857142855,
+                  "mean_model_edge": 0.05205563682559934,
+                  "mean_settlement_edge": -0.1857142857142857,
+                  "model_brier": 0.3148135192960858,
+                  "market_brier": 0.29519999999999996
+                },
+                "0.70-0.90": {
+                  "n": 5,
+                  "mean_probability": 0.8468304715556361,
+                  "win_rate": 0.8,
+                  "mean_model_edge": 0.06683047155563604,
+                  "mean_settlement_edge": 0.020000000000000018,
+                  "model_brier": 0.15574183249777895,
+                  "market_brier": 0.147705
+                },
+                "0.90-1.01": {
+                  "n": 2,
+                  "mean_probability": 0.9597078933100247,
+                  "win_rate": 1.0,
+                  "mean_model_edge": 0.03970789331002472,
+                  "mean_settlement_edge": 0.07999999999999996,
+                  "model_brier": 0.0016387276140140304,
+                  "market_brier": 0.007324999999999995
+                }
+              },
+              "by_probability": {
+                "0.00-0.50": {
+                  "n": 3,
+                  "mean_probability": 0.24243816537592644,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.04910483204259312,
+                  "mean_settlement_edge": -0.19333333333333336,
+                  "model_brier": 0.07306548211345008,
+                  "market_brier": 0.04474166666666667
+                },
+                "0.50-0.70": {
+                  "n": 4,
+                  "mean_probability": 0.6225392766639377,
+                  "win_rate": 0.5,
+                  "mean_model_edge": 0.057539276663937794,
+                  "mean_settlement_edge": -0.06499999999999997,
+                  "model_brier": 0.28623694859863547,
+                  "market_brier": 0.26898749999999993
+                },
+                "0.70-0.90": {
+                  "n": 7,
+                  "mean_probability": 0.7832292122821037,
+                  "win_rate": 0.5714285714285714,
+                  "mean_model_edge": 0.05322921228210377,
+                  "mean_settlement_edge": -0.15857142857142856,
+                  "model_brier": 0.2617067754083104,
+                  "market_brier": 0.24262142857142857
+                },
+                "0.90-1.01": {
+                  "n": 3,
+                  "mean_probability": 0.9483986698489826,
+                  "win_rate": 1.0,
+                  "mean_model_edge": 0.05839866984898249,
+                  "mean_settlement_edge": 0.10999999999999999,
+                  "model_brier": 0.0029286768456030063,
+                  "market_brier": 0.015091666666666668
+                }
+              }
+            },
+            "buffered": {
+              "summary": {
+                "n": 8,
+                "mean_probability": 0.7311578063845363,
+                "win_rate": 0.625,
+                "mean_model_edge": 0.07240780638453631,
+                "mean_settlement_edge": -0.03374999999999998,
+                "model_brier": 0.19888369120404553,
+                "market_brier": 0.18013437499999999
+              },
+              "by_price": {
+                "0.00-0.50": {
+                  "n": 1,
+                  "mean_probability": 0.38968658950264895,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.06968658950264894,
+                  "mean_settlement_edge": -0.32,
+                  "model_brier": 0.15185563803820604,
+                  "market_brier": 0.0961
+                },
+                "0.50-0.70": {
+                  "n": 3,
+                  "mean_probability": 0.6733659101901862,
+                  "win_rate": 0.6666666666666666,
+                  "mean_model_edge": 0.07336591019018612,
+                  "mean_settlement_edge": 0.0666666666666667,
+                  "model_brier": 0.23422113408522263,
+                  "market_brier": 0.2255583333333333
+                },
+                "0.70-0.90": {
+                  "n": 4,
+                  "mean_probability": 0.8598695327507707,
+                  "win_rate": 0.75,
+                  "mean_model_edge": 0.0723695327507708,
+                  "mean_settlement_edge": -0.03749999999999998,
+                  "model_brier": 0.1841376223346226,
+                  "market_brier": 0.167075
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              },
+              "by_probability": {
+                "0.00-0.50": {
+                  "n": 1,
+                  "mean_probability": 0.38968658950264895,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.06968658950264894,
+                  "mean_settlement_edge": -0.32,
+                  "model_brier": 0.15185563803820604,
+                  "market_brier": 0.0961
+                },
+                "0.50-0.70": {
+                  "n": 2,
+                  "mean_probability": 0.630337090145776,
+                  "win_rate": 0.5,
+                  "mean_model_edge": 0.075337090145776,
+                  "mean_settlement_edge": -0.05499999999999999,
+                  "model_brier": 0.32239318704765507,
+                  "market_brier": 0.28872499999999995
+                },
+                "0.70-0.90": {
+                  "n": 4,
+                  "mean_probability": 0.8182803645887978,
+                  "win_rate": 0.75,
+                  "mean_model_edge": 0.06578036458879788,
+                  "mean_settlement_edge": -0.0024999999999999745,
+                  "model_brier": 0.19722973554751683,
+                  "market_brier": 0.18422499999999997
+                },
+                "0.90-1.01": {
+                  "n": 1,
+                  "mean_probability": 0.925780222926898,
+                  "win_rate": 1.0,
+                  "mean_model_edge": 0.09578022292689803,
+                  "mean_settlement_edge": 0.17000000000000004,
+                  "model_brier": 0.005508575308780959,
+                  "market_brier": 0.030625000000000017
+                }
+              }
+            }
+          },
+          "excluded_quotes": 3,
+          "fee_per_share": 0.0,
+          "heuristic_margin": 0.02,
+          "minimum_edge": 0.03,
+          "limitation": "每市场每固定时点最多选一个方向；使用卖一，无深度成交保证；结算edge不是账户收益"
+        },
+        "validation": {
+          "policies": {
+            "raw": {
+              "summary": {
+                "n": 4,
+                "mean_probability": 0.6783791401270884,
+                "win_rate": 0.5,
+                "mean_model_edge": 0.05587914012708847,
+                "mean_settlement_edge": -0.12250000000000001,
+                "model_brier": 0.2027969130421302,
+                "market_brier": 0.191775
+              },
+              "by_price": {
+                "0.00-0.50": {
+                  "n": 1,
+                  "mean_probability": 0.21811937272727816,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.03811937272727817,
+                  "mean_settlement_edge": -0.18,
+                  "model_brier": 0.047576060758941295,
+                  "market_brier": 0.030624999999999996
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 3,
+                  "mean_probability": 0.8317990625936919,
+                  "win_rate": 0.6666666666666666,
+                  "mean_model_edge": 0.06179906259369191,
+                  "mean_settlement_edge": -0.10333333333333335,
+                  "model_brier": 0.2545371971365265,
+                  "market_brier": 0.24549166666666666
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              },
+              "by_probability": {
+                "0.00-0.50": {
+                  "n": 1,
+                  "mean_probability": 0.21811937272727816,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.03811937272727817,
+                  "mean_settlement_edge": -0.18,
+                  "model_brier": 0.047576060758941295,
+                  "market_brier": 0.030624999999999996
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 3,
+                  "mean_probability": 0.8317990625936919,
+                  "win_rate": 0.6666666666666666,
+                  "mean_model_edge": 0.06179906259369191,
+                  "mean_settlement_edge": -0.10333333333333335,
+                  "model_brier": 0.2545371971365265,
+                  "market_brier": 0.24549166666666666
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              }
+            },
+            "buffered": {
+              "summary": {
+                "n": 2,
+                "mean_probability": 0.828049031607643,
+                "win_rate": 1.0,
+                "mean_model_edge": 0.06804903160764292,
+                "mean_settlement_edge": 0.24,
+                "model_brier": 0.02959428545633913,
+                "market_brier": 0.060125
+              },
+              "by_price": {
+                "0.00-0.50": {
+                  "n": 0
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 2,
+                  "mean_probability": 0.828049031607643,
+                  "win_rate": 1.0,
+                  "mean_model_edge": 0.06804903160764292,
+                  "mean_settlement_edge": 0.24,
+                  "model_brier": 0.02959428545633913,
+                  "market_brier": 0.060125
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              },
+              "by_probability": {
+                "0.00-0.50": {
+                  "n": 0
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 2,
+                  "mean_probability": 0.828049031607643,
+                  "win_rate": 1.0,
+                  "mean_model_edge": 0.06804903160764292,
+                  "mean_settlement_edge": 0.24,
+                  "model_brier": 0.02959428545633913,
+                  "market_brier": 0.060125
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              }
+            }
+          },
+          "excluded_quotes": 0,
+          "fee_per_share": 0.0,
+          "heuristic_margin": 0.02,
+          "minimum_edge": 0.03,
+          "limitation": "每市场每固定时点最多选一个方向；使用卖一，无深度成交保证；结算edge不是账户收益"
+        },
+        "test": {
+          "policies": {
+            "raw": {
+              "summary": {
+                "n": 4,
+                "mean_probability": 0.8900063274116012,
+                "win_rate": 0.5,
+                "mean_model_edge": 0.06750632741160134,
+                "mean_settlement_edge": -0.3225,
+                "model_brier": 0.3442702175735325,
+                "market_brier": 0.309375
+              },
+              "by_price": {
+                "0.00-0.50": {
+                  "n": 0
+                },
+                "0.50-0.70": {
+                  "n": 1,
+                  "mean_probability": 0.7350247015591436,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.04502470155914362,
+                  "mean_settlement_edge": -0.69,
+                  "model_brier": 0.540261311902108,
+                  "market_brier": 0.46922500000000006
+                },
+                "0.70-0.90": {
+                  "n": 3,
+                  "mean_probability": 0.9416668693624205,
+                  "win_rate": 0.6666666666666666,
+                  "mean_model_edge": 0.07500020269575391,
+                  "mean_settlement_edge": -0.19999999999999998,
+                  "model_brier": 0.2789398527973407,
+                  "market_brier": 0.25609166666666666
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              },
+              "by_probability": {
+                "0.00-0.50": {
+                  "n": 0
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 1,
+                  "mean_probability": 0.7350247015591436,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.04502470155914362,
+                  "mean_settlement_edge": -0.69,
+                  "model_brier": 0.540261311902108,
+                  "market_brier": 0.46922500000000006
+                },
+                "0.90-1.01": {
+                  "n": 3,
+                  "mean_probability": 0.9416668693624205,
+                  "win_rate": 0.6666666666666666,
+                  "mean_model_edge": 0.07500020269575391,
+                  "mean_settlement_edge": -0.19999999999999998,
+                  "model_brier": 0.2789398527973407,
+                  "market_brier": 0.25609166666666666
+                }
+              }
+            },
+            "buffered": {
+              "summary": {
+                "n": 3,
+                "mean_probability": 0.9416668693624205,
+                "win_rate": 0.6666666666666666,
+                "mean_model_edge": 0.07500020269575391,
+                "mean_settlement_edge": -0.19999999999999998,
+                "model_brier": 0.2789398527973407,
+                "market_brier": 0.25609166666666666
+              },
+              "by_price": {
+                "0.00-0.50": {
+                  "n": 0
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 3,
+                  "mean_probability": 0.9416668693624205,
+                  "win_rate": 0.6666666666666666,
+                  "mean_model_edge": 0.07500020269575391,
+                  "mean_settlement_edge": -0.19999999999999998,
+                  "model_brier": 0.2789398527973407,
+                  "market_brier": 0.25609166666666666
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              },
+              "by_probability": {
+                "0.00-0.50": {
+                  "n": 0
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 0
+                },
+                "0.90-1.01": {
+                  "n": 3,
+                  "mean_probability": 0.9416668693624205,
+                  "win_rate": 0.6666666666666666,
+                  "mean_model_edge": 0.07500020269575391,
+                  "mean_settlement_edge": -0.19999999999999998,
+                  "model_brier": 0.2789398527973407,
+                  "market_brier": 0.25609166666666666
+                }
+              }
+            }
+          },
+          "excluded_quotes": 0,
+          "fee_per_share": 0.0,
+          "heuristic_margin": 0.02,
+          "minimum_edge": 0.03,
+          "limitation": "每市场每固定时点最多选一个方向；使用卖一，无深度成交保证；结算edge不是账户收益"
+        }
+      },
+      "raw_test": {
+        "n": 11,
+        "brier": 0.22547441193699466,
+        "log_loss": 0.6568800853980533,
+        "reliability": [
+          {
+            "range": [
+              0.0,
+              0.1
+            ],
+            "n": 1,
+            "predicted": 0.043525505478604565,
+            "observed": 0.0
+          },
+          {
+            "range": [
+              0.1,
+              0.2
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.2,
+              0.3
+            ],
+            "n": 1,
+            "predicted": 0.26497529844085643,
+            "observed": 1.0
+          },
+          {
+            "range": [
+              0.3,
+              0.4
+            ],
+            "n": 2,
+            "predicted": 0.3446901113982517,
+            "observed": 0.0
+          },
+          {
+            "range": [
+              0.4,
+              0.5
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.5,
+              0.6
+            ],
+            "n": 1,
+            "predicted": 0.5243812698526229,
+            "observed": 1.0
+          },
+          {
+            "range": [
+              0.6,
+              0.7
+            ],
+            "n": 2,
+            "predicted": 0.6915919797275221,
+            "observed": 0.5
+          },
+          {
+            "range": [
+              0.7,
+              0.8
+            ],
+            "n": 1,
+            "predicted": 0.7463327732864352,
+            "observed": 1.0
+          },
+          {
+            "range": [
+              0.8,
+              0.9
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.9,
+              1.0
+            ],
+            "n": 3,
+            "predicted": 0.9416668693624205,
+            "observed": 0.6666666666666666
+          }
+        ]
+      },
+      "paired_model_test": {
+        "n": 11,
+        "brier": 0.2320296883305046,
+        "log_loss": 0.6631583670091145,
+        "reliability": [
+          {
+            "range": [
+              0.0,
+              0.1
+            ],
+            "n": 1,
+            "predicted": 0.024071894553656756,
+            "observed": 0.0
+          },
+          {
+            "range": [
+              0.1,
+              0.2
+            ],
+            "n": 1,
+            "predicted": 0.18191616460954696,
+            "observed": 1.0
+          },
+          {
+            "range": [
+              0.2,
+              0.3
+            ],
+            "n": 2,
+            "predicted": 0.24979743912105937,
+            "observed": 0.0
+          },
+          {
+            "range": [
+              0.3,
+              0.4
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.4,
+              0.5
+            ],
+            "n": 1,
+            "predicted": 0.4217196202452125,
+            "observed": 1.0
+          },
+          {
+            "range": [
+              0.5,
+              0.6
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.6,
+              0.7
+            ],
+            "n": 3,
+            "predicted": 0.6300102870141523,
+            "observed": 0.6666666666666666
+          },
+          {
+            "range": [
+              0.7,
+              0.8
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.8,
+              0.9
+            ],
+            "n": 1,
+            "predicted": 0.8883401463064391,
+            "observed": 0.0
+          },
+          {
+            "range": [
+              0.9,
+              1.0
+            ],
+            "n": 2,
+            "predicted": 0.9456065669526137,
+            "observed": 1.0
+          }
+        ]
+      },
+      "market_baseline_test": {
+        "n": 11,
+        "brier": 0.21550454545454548,
+        "log_loss": 0.6210196223379361,
+        "reliability": [
+          {
+            "range": [
+              0.0,
+              0.1
+            ],
+            "n": 1,
+            "predicted": 0.07500000000000001,
+            "observed": 0.0
+          },
+          {
+            "range": [
+              0.1,
+              0.2
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.2,
+              0.3
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.3,
+              0.4
+            ],
+            "n": 2,
+            "predicted": 0.325,
+            "observed": 0.5
+          },
+          {
+            "range": [
+              0.4,
+              0.5
+            ],
+            "n": 1,
+            "predicted": 0.405,
+            "observed": 0.0
+          },
+          {
+            "range": [
+              0.5,
+              0.6
+            ],
+            "n": 1,
+            "predicted": 0.505,
+            "observed": 1.0
+          },
+          {
+            "range": [
+              0.6,
+              0.7
+            ],
+            "n": 1,
+            "predicted": 0.67,
+            "observed": 0.0
+          },
+          {
+            "range": [
+              0.7,
+              0.8
+            ],
+            "n": 2,
+            "predicted": 0.72,
+            "observed": 1.0
+          },
+          {
+            "range": [
+              0.8,
+              0.9
+            ],
+            "n": 3,
+            "predicted": 0.8616666666666667,
+            "observed": 0.6666666666666666
+          },
+          {
+            "range": [
+              0.9,
+              1.0
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          }
+        ]
+      },
+      "paired_brier_interval": null,
+      "rolling": [
+        {
+          "train_n": 17,
+          "test_windows": [
+            1796466000,
+            1796466300,
+            1796466600,
+            1796466900,
+            1796467200,
+            1796467500,
+            1796467800,
+            1796468100,
+            1796468400,
+            1796468700
+          ],
+          "calibrated": {
+            "n": 9,
+            "brier": 0.17982764137453033,
+            "log_loss": 0.5383576414161046,
+            "reliability": [
+              {
+                "range": [
+                  0.0,
+                  0.1
+                ],
+                "n": 2,
+                "predicted": 0.005262652470790814,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.1,
+                  0.2
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.2,
+                  0.3
+                ],
+                "n": 1,
+                "predicted": 0.23142276826016808,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.3,
+                  0.4
+                ],
+                "n": 1,
+                "predicted": 0.3933675830857266,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.4,
+                  0.5
+                ],
+                "n": 1,
+                "predicted": 0.43702211523855744,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.5,
+                  0.6
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.6,
+                  0.7
+                ],
+                "n": 1,
+                "predicted": 0.6100643311523344,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.7,
+                  0.8
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.8,
+                  0.9
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.9,
+                  1.0
+                ],
+                "n": 3,
+                "predicted": 0.9621464705162633,
+                "observed": 0.6666666666666666
+              }
+            ]
+          },
+          "raw": {
+            "n": 9,
+            "brier": 0.1438127795025842,
+            "log_loss": 0.42291429145521053,
+            "reliability": [
+              {
+                "range": [
+                  0.0,
+                  0.1
+                ],
+                "n": 2,
+                "predicted": 0.013147677029969218,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.1,
+                  0.2
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.2,
+                  0.3
+                ],
+                "n": 1,
+                "predicted": 0.24073233286922058,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.3,
+                  0.4
+                ],
+                "n": 2,
+                "predicted": 0.37412257457993275,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.4,
+                  0.5
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.5,
+                  0.6
+                ],
+                "n": 1,
+                "predicted": 0.5173484741153489,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.6,
+                  0.7
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.7,
+                  0.8
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.8,
+                  0.9
+                ],
+                "n": 1,
+                "predicted": 0.8235437041201501,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.9,
+                  1.0
+                ],
+                "n": 2,
+                "predicted": 0.9508989781325772,
+                "observed": 1.0
+              }
+            ]
+          }
+        },
+        {
+          "train_n": 25,
+          "test_windows": [
+            1796469000,
+            1796469300,
+            1796469600,
+            1796469900,
+            1796470200,
+            1796470500,
+            1796470800,
+            1796471100,
+            1796471400,
+            1796471700
+          ],
+          "calibrated": {
+            "n": 8,
+            "brier": 0.16277035387073474,
+            "log_loss": 0.4831528857988654,
+            "reliability": [
+              {
+                "range": [
+                  0.0,
+                  0.1
+                ],
+                "n": 1,
+                "predicted": 0.052707684150745754,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.1,
+                  0.2
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.2,
+                  0.3
+                ],
+                "n": 4,
+                "predicted": 0.2452127101474672,
+                "observed": 0.25
+              },
+              {
+                "range": [
+                  0.3,
+                  0.4
+                ],
+                "n": 1,
+                "predicted": 0.3781949706251504,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.4,
+                  0.5
+                ],
+                "n": 1,
+                "predicted": 0.40717358072474913,
+                "observed": 1.0
+              },
+              {
+                "range": [
+                  0.5,
+                  0.6
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.6,
+                  0.7
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.7,
+                  0.8
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.8,
+                  0.9
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.9,
+                  1.0
+                ],
+                "n": 1,
+                "predicted": 0.9518219880370412,
+                "observed": 1.0
+              }
+            ]
+          },
+          "raw": {
+            "n": 8,
+            "brier": 0.16395300845542046,
+            "log_loss": 0.4856127111618635,
+            "reliability": [
+              {
+                "range": [
+                  0.0,
+                  0.1
+                ],
+                "n": 1,
+                "predicted": 0.07900099319085285,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.1,
+                  0.2
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.2,
+                  0.3
+                ],
+                "n": 2,
+                "predicted": 0.28697494223044007,
+                "observed": 0.5
+              },
+              {
+                "range": [
+                  0.3,
+                  0.4
+                ],
+                "n": 2,
+                "predicted": 0.3607534181655433,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.4,
+                  0.5
+                ],
+                "n": 2,
+                "predicted": 0.48452923157304517,
+                "observed": 0.5
+              },
+              {
+                "range": [
+                  0.5,
+                  0.6
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.6,
+                  0.7
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.7,
+                  0.8
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.8,
+                  0.9
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.9,
+                  1.0
+                ],
+                "n": 1,
+                "predicted": 0.9636160581603967,
+                "observed": 1.0
+              }
+            ]
+          }
+        }
+      ],
+      "observations": [
+        {
+          "window_start": 1796460300,
+          "market_id": "0x011a984988d9c59707a0e9d22bc55d20b1000000000000000000000000000000",
+          "ts": 1796460419.0302868,
+          "remaining": 180.96971321105957
+        },
+        {
+          "window_start": 1796460600,
+          "market_id": "0x01e7d7db789272e9b743c44897a85fdfa9000000000000000000000000000000",
+          "ts": 1796460719.964515,
+          "remaining": 180.03548502922058
+        },
+        {
+          "window_start": 1796460900,
+          "market_id": "0x01186adb22bb87208dc8b41fcd43874a3e000000000000000000000000000000",
+          "ts": 1796461018.4209561,
+          "remaining": 181.57904386520386
+        },
+        {
+          "window_start": 1796461200,
+          "market_id": "0x01d13c4a92b747b1fdafc71846169bbb20000000000000000000000000000000",
+          "ts": 1796461317.5728126,
+          "remaining": 182.42718744277954
+        },
+        {
+          "window_start": 1796461500,
+          "market_id": "0x01b332c3096f0b839523deecc9e971f113000000000000000000000000000000",
+          "ts": 1796461618.911627,
+          "remaining": 181.08837294578552
+        },
+        {
+          "window_start": 1796462100,
+          "market_id": "0x0149965249de261418a780c34c0d7d355a000000000000000000000000000000",
+          "ts": 1796462219.9813304,
+          "remaining": 180.01866960525513
+        },
+        {
+          "window_start": 1796462400,
+          "market_id": "0x01431f22312c436193c446d9f2049abe48000000000000000000000000000000",
+          "ts": 1796462519.5260012,
+          "remaining": 180.47399878501892
+        },
+        {
+          "window_start": 1796462700,
+          "market_id": "0x01f3e75e5e3c227972989d2eb362962ad9000000000000000000000000000000",
+          "ts": 1796462819.8858213,
+          "remaining": 180.11417865753174
+        },
+        {
+          "window_start": 1796463000,
+          "market_id": "0x01e6ad01b377eba54b5bd15fecb81c9e8d000000000000000000000000000000",
+          "ts": 1796463118.0341568,
+          "remaining": 181.9658432006836
+        },
+        {
+          "window_start": 1796463300,
+          "market_id": "0x01c0167b680cfd3fa6da8d00a634d92c06000000000000000000000000000000",
+          "ts": 1796463417.9505236,
+          "remaining": 182.04947638511658
+        },
+        {
+          "window_start": 1796463600,
+          "market_id": "0x015584a682c8413bb852cca65297cc438f000000000000000000000000000000",
+          "ts": 1796463719.8260543,
+          "remaining": 180.1739456653595
+        },
+        {
+          "window_start": 1796463900,
+          "market_id": "0x01463ea894479cddc29953a7ba56dcd542000000000000000000000000000000",
+          "ts": 1796464019.7310648,
+          "remaining": 180.26893520355225
+        },
+        {
+          "window_start": 1796464200,
+          "market_id": "0x0123bffbad7b51a9d7bc93b480bcc2da5f000000000000000000000000000000",
+          "ts": 1796464318.1237574,
+          "remaining": 181.87624263763428
+        },
+        {
+          "window_start": 1796464500,
+          "market_id": "0x0154d4ceb4e660cf944b6d079310deb48a000000000000000000000000000000",
+          "ts": 1796464619.873666,
+          "remaining": 180.12633395195007
+        },
+        {
+          "window_start": 1796464800,
+          "market_id": "0x019c77906a70516f7ec9fc1abee1a90081000000000000000000000000000000",
+          "ts": 1796464919.3164694,
+          "remaining": 180.68353056907654
+        },
+        {
+          "window_start": 1796465100,
+          "market_id": "0x017a4b3a8e7465e361b57305b39dd58210000000000000000000000000000000",
+          "ts": 1796465218.4762049,
+          "remaining": 181.52379512786865
+        },
+        {
+          "window_start": 1796465400,
+          "market_id": "0x012721ada0b93cd3ea8dedff4f1d1a040c000000000000000000000000000000",
+          "ts": 1796465517.315973,
+          "remaining": 182.68402695655823
+        },
+        {
+          "window_start": 1796466000,
+          "market_id": "0x012ac69bc0fb93815dda14fde20f5b777e000000000000000000000000000000",
+          "ts": 1796466118.092514,
+          "remaining": 181.90748596191406
+        },
+        {
+          "window_start": 1796466600,
+          "market_id": "0x01f70ef8212d888d3d8433acfdefef4bf5000000000000000000000000000000",
+          "ts": 1796466717.723008,
+          "remaining": 182.27699208259583
+        },
+        {
+          "window_start": 1796466900,
+          "market_id": "0x01aaee65aa5fccae760282c47328b4578b000000000000000000000000000000",
+          "ts": 1796467019.5424283,
+          "remaining": 180.45757174491882
+        },
+        {
+          "window_start": 1796467200,
+          "market_id": "0x01d7c370341720217a0e76bc36b7d4e307000000000000000000000000000000",
+          "ts": 1796467318.6537662,
+          "remaining": 181.34623384475708
+        },
+        {
+          "window_start": 1796467500,
+          "market_id": "0x0153a9faf29bee18977d037fc9d0614ce2000000000000000000000000000000",
+          "ts": 1796467617.8559859,
+          "remaining": 182.14401412010193
+        },
+        {
+          "window_start": 1796467800,
+          "market_id": "0x01fad85913e7eb81fcc2d7e5e943f01078000000000000000000000000000000",
+          "ts": 1796467919.7417731,
+          "remaining": 180.25822687149048
+        },
+        {
+          "window_start": 1796468100,
+          "market_id": "0x01db458c344268c0d9a93f22e7c3f130a5000000000000000000000000000000",
+          "ts": 1796468218.3576713,
+          "remaining": 181.64232873916626
+        },
+        {
+          "window_start": 1796468400,
+          "market_id": "0x019fce1e6a6e1df9b8606360bf0f211894000000000000000000000000000000",
+          "ts": 1796468519.9783127,
+          "remaining": 180.02168726921082
+        },
+        {
+          "window_start": 1796468700,
+          "market_id": "0x0149e7d286ffb21f68a0c314c2274ea5f1000000000000000000000000000000",
+          "ts": 1796468819.2893307,
+          "remaining": 180.7106692790985
+        },
+        {
+          "window_start": 1796469000,
+          "market_id": "0x01631372a7ebedbf413336968ba422df93000000000000000000000000000000",
+          "ts": 1796469119.4046454,
+          "remaining": 180.59535455703735
+        },
+        {
+          "window_start": 1796469300,
+          "market_id": "0x0144eb8e2fc560c3442b6e79422864f330000000000000000000000000000000",
+          "ts": 1796469419.2552037,
+          "remaining": 180.74479627609253
+        },
+        {
+          "window_start": 1796469600,
+          "market_id": "0x01c225cb267ff7bd226c9497ab71e0230b000000000000000000000000000000",
+          "ts": 1796469718.8036933,
+          "remaining": 181.19630670547485
+        },
+        {
+          "window_start": 1796469900,
+          "market_id": "0x01ec9fe04e69643f03eae4b6d39de9af48000000000000000000000000000000",
+          "ts": 1796470019.9752398,
+          "remaining": 180.02476024627686
+        },
+        {
+          "window_start": 1796470500,
+          "market_id": "0x01d86d50e6eec4ce94b85d5dde81066d5d000000000000000000000000000000",
+          "ts": 1796470618.4466794,
+          "remaining": 181.553320646286
+        },
+        {
+          "window_start": 1796470800,
+          "market_id": "0x01fbb478979de881d78fca5fed512f5455000000000000000000000000000000",
+          "ts": 1796470919.1094513,
+          "remaining": 180.8905487060547
+        },
+        {
+          "window_start": 1796471100,
+          "market_id": "0x013699e2037da02eb64eec9c828eda64cf000000000000000000000000000000",
+          "ts": 1796471218.2866902,
+          "remaining": 181.71330976486206
+        },
+        {
+          "window_start": 1796471700,
+          "market_id": "0x015c408eaa674c79a3230ae52c9c83421c000000000000000000000000000000",
+          "ts": 1796471817.8566267,
+          "remaining": 182.1433732509613
+        },
+        {
+          "window_start": 1796472000,
+          "market_id": "0x01100647bcd03c707947db370df35ed7e1000000000000000000000000000000",
+          "ts": 1796472119.587911,
+          "remaining": 180.41208910942078
+        },
+        {
+          "window_start": 1796472300,
+          "market_id": "0x01ca44102615e18e6c753d99f622f20e07000000000000000000000000000000",
+          "ts": 1796472418.341828,
+          "remaining": 181.65817189216614
+        },
+        {
+          "window_start": 1796472600,
+          "market_id": "0x015d70af740751bd48381e7c32119b9c63000000000000000000000000000000",
+          "ts": 1796472719.0141447,
+          "remaining": 180.98585534095764
+        },
+        {
+          "window_start": 1796472900,
+          "market_id": "0x011aa61d1ad8bb2e8d99c33b565cf5f46e000000000000000000000000000000",
+          "ts": 1796473019.8235128,
+          "remaining": 180.17648720741272
+        },
+        {
+          "window_start": 1796473200,
+          "market_id": "0x0107a31922de1eb47cdc01b8239d2d1914000000000000000000000000000000",
+          "ts": 1796473319.8605075,
+          "remaining": 180.13949251174927
+        },
+        {
+          "window_start": 1796473500,
+          "market_id": "0x01c8463c88802f8402c91fc6c0610c1e15000000000000000000000000000000",
+          "ts": 1796473619.0291324,
+          "remaining": 180.97086763381958
+        },
+        {
+          "window_start": 1796473800,
+          "market_id": "0x01e6a00bfdf4452f80f48afbca69d6ecb0000000000000000000000000000000",
+          "ts": 1796473918.6267948,
+          "remaining": 181.37320518493652
+        },
+        {
+          "window_start": 1796474100,
+          "market_id": "0x0186ca47f14c5763a089607965c3de2a18000000000000000000000000000000",
+          "ts": 1796474219.559076,
+          "remaining": 180.44092392921448
+        },
+        {
+          "window_start": 1796474400,
+          "market_id": "0x01d71d459235c8eed3f2937a05cbd0cf91000000000000000000000000000000",
+          "ts": 1796474519.3457744,
+          "remaining": 180.65422558784485
+        },
+        {
+          "window_start": 1796475000,
+          "market_id": "0x017990766f64968ac1c80e7c09e89be723000000000000000000000000000000",
+          "ts": 1796475119.037743,
+          "remaining": 180.96225690841675
+        },
+        {
+          "window_start": 1796475300,
+          "market_id": "0x010cbeeb5b2ad09385c7eb3a82833ecbcf000000000000000000000000000000",
+          "ts": 1796475418.692889,
+          "remaining": 181.30711102485657
+        },
+        {
+          "window_start": 1796475600,
+          "market_id": "0x0180b27e5cd16bd6bda02ada3c8ae28cea000000000000000000000000000000",
+          "ts": 1796475718.358072,
+          "remaining": 181.6419279575348
+        },
+        {
+          "window_start": 1796475900,
+          "market_id": "0x0123d1dc875b540d5338f5b4934b706694000000000000000000000000000000",
+          "ts": 1796476018.780146,
+          "remaining": 181.21985411643982
+        },
+        {
+          "window_start": 1796476200,
+          "market_id": "0x01f0ad7147ea44017a49e0494e0ee3e93f000000000000000000000000000000",
+          "ts": 1796476319.2798514,
+          "remaining": 180.720148563385
+        },
+        {
+          "window_start": 1796476500,
+          "market_id": "0x011bf3ac61f1c9e198de54b0051d58f694000000000000000000000000000000",
+          "ts": 1796476617.6313336,
+          "remaining": 182.36866641044617
+        },
+        {
+          "window_start": 1796476800,
+          "market_id": "0x0162384604f3e2c1fc8e4efb7c9911e534000000000000000000000000000000",
+          "ts": 1796476917.774186,
+          "remaining": 182.2258141040802
+        },
+        {
+          "window_start": 1796477100,
+          "market_id": "0x01f23d93bcf4f4416fa9dd6f8d3da2bc56000000000000000000000000000000",
+          "ts": 1796477218.289324,
+          "remaining": 181.71067595481873
+        },
+        {
+          "window_start": 1796477400,
+          "market_id": "0x01349484910a3a699d8c7c0bc94ed1d139000000000000000000000000000000",
+          "ts": 1796477519.5619843,
+          "remaining": 180.4380156993866
+        },
+        {
+          "window_start": 1796477700,
+          "market_id": "0x01858f52df50292aff1899e1a9672e98ba000000000000000000000000000000",
+          "ts": 1796477818.259156,
+          "remaining": 181.74084401130676
+        },
+        {
+          "window_start": 1796478300,
+          "market_id": "0x014838814a83170905b596e1ddd58aa2f7000000000000000000000000000000",
+          "ts": 1796478418.08723,
+          "remaining": 181.9127700328827
+        },
+        {
+          "window_start": 1796478600,
+          "market_id": "0x011a2942fe5f88f7bf9ec4d599ba9de55d000000000000000000000000000000",
+          "ts": 1796478718.0083325,
+          "remaining": 181.99166750907898
+        }
+      ]
+    },
+    "middle": {
+      "a": -0.3129228151634917,
+      "b": 0.9864445600328451,
+      "margin": null,
+      "qualified": false,
+      "reason": "候选模型：样本及独立交易验证未批准",
+      "counts": [
+        36,
+        12,
+        12
+      ],
+      "label_delay_exclusions": [
+        1,
+        1
+      ],
+      "minimum_sample_gate": false,
+      "pooled_fit": false,
+      "validation": {
+        "n": 12,
+        "brier": 0.023741428065041165,
+        "log_loss": 0.07892681255405137,
+        "reliability": [
+          {
+            "range": [
+              0.0,
+              0.1
+            ],
+            "n": 7,
+            "predicted": 0.009357297666513175,
+            "observed": 0.0
+          },
+          {
+            "range": [
+              0.1,
+              0.2
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.2,
+              0.3
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.3,
+              0.4
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.4,
+              0.5
+            ],
+            "n": 1,
+            "predicted": 0.49081628300669844,
+            "observed": 1.0
+          },
+          {
+            "range": [
+              0.5,
+              0.6
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.6,
+              0.7
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.7,
+              0.8
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.8,
+              0.9
+            ],
+            "n": 1,
+            "predicted": 0.8536010697725549,
+            "observed": 1.0
+          },
+          {
+            "range": [
+              0.9,
+              1.0
+            ],
+            "n": 3,
+            "predicted": 0.9968491910521641,
+            "observed": 1.0
+          }
+        ]
+      },
+      "test": {
+        "n": 12,
+        "brier": 0.000869899043002721,
+        "log_loss": 0.01120123739892046,
+        "reliability": [
+          {
+            "range": [
+              0.0,
+              0.1
+            ],
+            "n": 5,
+            "predicted": 0.004288072545764276,
+            "observed": 0.0
+          },
+          {
+            "range": [
+              0.1,
+              0.2
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.2,
+              0.3
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.3,
+              0.4
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.4,
+              0.5
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.5,
+              0.6
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.6,
+              0.7
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.7,
+              0.8
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.8,
+              0.9
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.9,
+              1.0
+            ],
+            "n": 7,
+            "predicted": 0.9846579045381881,
+            "observed": 1.0
+          }
+        ]
+      },
+      "entry_diagnostics": {
+        "train": {
+          "policies": {
+            "raw": {
+              "summary": {
+                "n": 5,
+                "mean_probability": 0.5463798121591663,
+                "win_rate": 0.4,
+                "mean_model_edge": 0.11837981215916642,
+                "mean_settlement_edge": -0.028000000000000004,
+                "model_brier": 0.062462216676612094,
+                "market_brier": 0.035219999999999994
+              },
+              "by_price": {
+                "0.00-0.50": {
+                  "n": 3,
+                  "mean_probability": 0.309450549331402,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.13278388266473531,
+                  "mean_settlement_edge": -0.17666666666666667,
+                  "model_brier": 0.09716911761169134,
+                  "market_brier": 0.029491666666666666
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 2,
+                  "mean_probability": 0.9017737064008131,
+                  "win_rate": 1.0,
+                  "mean_model_edge": 0.09677370640081306,
+                  "mean_settlement_edge": 0.195,
+                  "model_brier": 0.010401865273993208,
+                  "market_brier": 0.04381249999999999
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              },
+              "by_probability": {
+                "0.00-0.50": {
+                  "n": 3,
+                  "mean_probability": 0.309450549331402,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.13278388266473531,
+                  "mean_settlement_edge": -0.17666666666666667,
+                  "model_brier": 0.09716911761169134,
+                  "market_brier": 0.029491666666666666
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 1,
+                  "mean_probability": 0.8743244710788677,
+                  "win_rate": 1.0,
+                  "mean_model_edge": 0.09432447107886766,
+                  "mean_settlement_edge": 0.21999999999999997,
+                  "model_brier": 0.015794338569606367,
+                  "market_brier": 0.055224999999999996
+                },
+                "0.90-1.01": {
+                  "n": 1,
+                  "mean_probability": 0.9292229417227584,
+                  "win_rate": 1.0,
+                  "mean_model_edge": 0.09922294172275847,
+                  "mean_settlement_edge": 0.17000000000000004,
+                  "model_brier": 0.005009391978380049,
+                  "market_brier": 0.03239999999999998
+                }
+              }
+            },
+            "buffered": {
+              "summary": {
+                "n": 5,
+                "mean_probability": 0.5463798121591663,
+                "win_rate": 0.4,
+                "mean_model_edge": 0.11837981215916642,
+                "mean_settlement_edge": -0.028000000000000004,
+                "model_brier": 0.062462216676612094,
+                "market_brier": 0.035219999999999994
+              },
+              "by_price": {
+                "0.00-0.50": {
+                  "n": 3,
+                  "mean_probability": 0.309450549331402,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.13278388266473531,
+                  "mean_settlement_edge": -0.17666666666666667,
+                  "model_brier": 0.09716911761169134,
+                  "market_brier": 0.029491666666666666
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 2,
+                  "mean_probability": 0.9017737064008131,
+                  "win_rate": 1.0,
+                  "mean_model_edge": 0.09677370640081306,
+                  "mean_settlement_edge": 0.195,
+                  "model_brier": 0.010401865273993208,
+                  "market_brier": 0.04381249999999999
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              },
+              "by_probability": {
+                "0.00-0.50": {
+                  "n": 3,
+                  "mean_probability": 0.309450549331402,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.13278388266473531,
+                  "mean_settlement_edge": -0.17666666666666667,
+                  "model_brier": 0.09716911761169134,
+                  "market_brier": 0.029491666666666666
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 1,
+                  "mean_probability": 0.8743244710788677,
+                  "win_rate": 1.0,
+                  "mean_model_edge": 0.09432447107886766,
+                  "mean_settlement_edge": 0.21999999999999997,
+                  "model_brier": 0.015794338569606367,
+                  "market_brier": 0.055224999999999996
+                },
+                "0.90-1.01": {
+                  "n": 1,
+                  "mean_probability": 0.9292229417227584,
+                  "win_rate": 1.0,
+                  "mean_model_edge": 0.09922294172275847,
+                  "mean_settlement_edge": 0.17000000000000004,
+                  "model_brier": 0.005009391978380049,
+                  "market_brier": 0.03239999999999998
+                }
+              }
+            }
+          },
+          "excluded_quotes": 29,
+          "fee_per_share": 0.0,
+          "heuristic_margin": 0.02,
+          "minimum_edge": 0.03,
+          "limitation": "每市场每固定时点最多选一个方向；使用卖一，无深度成交保证；结算edge不是账户收益"
+        },
+        "validation": {
+          "policies": {
+            "raw": {
+              "summary": {
+                "n": 2,
+                "mean_probability": 0.256925156245856,
+                "win_rate": 0.0,
+                "mean_model_edge": 0.12192515624585601,
+                "mean_settlement_edge": -0.135,
+                "model_brier": 0.09612449998734976,
+                "market_brier": 0.023062500000000003
+              },
+              "by_price": {
+                "0.00-0.50": {
+                  "n": 2,
+                  "mean_probability": 0.256925156245856,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.12192515624585601,
+                  "mean_settlement_edge": -0.135,
+                  "model_brier": 0.09612449998734976,
+                  "market_brier": 0.023062500000000003
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 0
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              },
+              "by_probability": {
+                "0.00-0.50": {
+                  "n": 2,
+                  "mean_probability": 0.256925156245856,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.12192515624585601,
+                  "mean_settlement_edge": -0.135,
+                  "model_brier": 0.09612449998734976,
+                  "market_brier": 0.023062500000000003
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 0
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              }
+            },
+            "buffered": {
+              "summary": {
+                "n": 1,
+                "mean_probability": 0.4304589111046506,
+                "win_rate": 0.0,
+                "mean_model_edge": 0.21045891110465062,
+                "mean_settlement_edge": -0.22,
+                "model_brier": 0.18529487414940152,
+                "market_brier": 0.04410000000000001
+              },
+              "by_price": {
+                "0.00-0.50": {
+                  "n": 1,
+                  "mean_probability": 0.4304589111046506,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.21045891110465062,
+                  "mean_settlement_edge": -0.22,
+                  "model_brier": 0.18529487414940152,
+                  "market_brier": 0.04410000000000001
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 0
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              },
+              "by_probability": {
+                "0.00-0.50": {
+                  "n": 1,
+                  "mean_probability": 0.4304589111046506,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.21045891110465062,
+                  "mean_settlement_edge": -0.22,
+                  "model_brier": 0.18529487414940152,
+                  "market_brier": 0.04410000000000001
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 0
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              }
+            }
+          },
+          "excluded_quotes": 9,
+          "fee_per_share": 0.0,
+          "heuristic_margin": 0.02,
+          "minimum_edge": 0.03,
+          "limitation": "每市场每固定时点最多选一个方向；使用卖一，无深度成交保证；结算edge不是账户收益"
+        },
+        "test": {
+          "policies": {
+            "raw": {
+              "summary": {
+                "n": 1,
+                "mean_probability": 0.0725470403287003,
+                "win_rate": 0.0,
+                "mean_model_edge": 0.032547040328700295,
+                "mean_settlement_edge": -0.04,
+                "model_brier": 0.005263073060454067,
+                "market_brier": 0.0012250000000000002
+              },
+              "by_price": {
+                "0.00-0.50": {
+                  "n": 1,
+                  "mean_probability": 0.0725470403287003,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.032547040328700295,
+                  "mean_settlement_edge": -0.04,
+                  "model_brier": 0.005263073060454067,
+                  "market_brier": 0.0012250000000000002
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 0
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              },
+              "by_probability": {
+                "0.00-0.50": {
+                  "n": 1,
+                  "mean_probability": 0.0725470403287003,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.032547040328700295,
+                  "mean_settlement_edge": -0.04,
+                  "model_brier": 0.005263073060454067,
+                  "market_brier": 0.0012250000000000002
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 0
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              }
+            },
+            "buffered": {
+              "summary": {
+                "n": 0
+              },
+              "by_price": {
+                "0.00-0.50": {
+                  "n": 0
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 0
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              },
+              "by_probability": {
+                "0.00-0.50": {
+                  "n": 0
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 0
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              }
+            }
+          },
+          "excluded_quotes": 10,
+          "fee_per_share": 0.0,
+          "heuristic_margin": 0.02,
+          "minimum_edge": 0.03,
+          "limitation": "每市场每固定时点最多选一个方向；使用卖一，无深度成交保证；结算edge不是账户收益"
+        }
+      },
+      "raw_test": {
+        "n": 12,
+        "brier": 0.0005041699271470566,
+        "log_loss": 0.009057396792108798,
+        "reliability": [
+          {
+            "range": [
+              0.0,
+              0.1
+            ],
+            "n": 5,
+            "predicted": 0.005549717424854652,
+            "observed": 0.0
+          },
+          {
+            "range": [
+              0.1,
+              0.2
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.2,
+              0.3
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.3,
+              0.4
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.4,
+              0.5
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.5,
+              0.6
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.6,
+              0.7
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.7,
+              0.8
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.8,
+              0.9
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.9,
+              1.0
+            ],
+            "n": 7,
+            "predicted": 0.9888895317318204,
+            "observed": 1.0
+          }
+        ]
+      },
+      "paired_model_test": {
+        "n": 2,
+        "brier": 0.00519701677249332,
+        "log_loss": 0.06331124100065555,
+        "reliability": [
+          {
+            "range": [
+              0.0,
+              0.1
+            ],
+            "n": 1,
+            "predicted": 0.021381262963409767,
+            "observed": 0.0
+          },
+          {
+            "range": [
+              0.1,
+              0.2
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.2,
+              0.3
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.3,
+              0.4
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.4,
+              0.5
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.5,
+              0.6
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.6,
+              0.7
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.7,
+              0.8
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.8,
+              0.9
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.9,
+              1.0
+            ],
+            "n": 1,
+            "predicted": 0.9003161239764617,
+            "observed": 1.0
+          }
+        ]
+      },
+      "market_baseline_test": {
+        "n": 2,
+        "brier": 0.000812500000000001,
+        "log_loss": 0.02791494248033531,
+        "reliability": [
+          {
+            "range": [
+              0.0,
+              0.1
+            ],
+            "n": 1,
+            "predicted": 0.02,
+            "observed": 0.0
+          },
+          {
+            "range": [
+              0.1,
+              0.2
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.2,
+              0.3
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.3,
+              0.4
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.4,
+              0.5
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.5,
+              0.6
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.6,
+              0.7
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.7,
+              0.8
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.8,
+              0.9
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.9,
+              1.0
+            ],
+            "n": 1,
+            "predicted": 0.965,
+            "observed": 1.0
+          }
+        ]
+      },
+      "paired_brier_interval": null,
+      "rolling": [
+        {
+          "train_n": 18,
+          "test_windows": [
+            1796466000,
+            1796466300,
+            1796466600,
+            1796466900,
+            1796467200,
+            1796467500,
+            1796467800,
+            1796468100,
+            1796468400,
+            1796468700
+          ],
+          "calibrated": {
+            "n": 10,
+            "brier": 5.155650548145156e-05,
+            "log_loss": 0.002347443721568024,
+            "reliability": [
+              {
+                "range": [
+                  0.0,
+                  0.1
+                ],
+                "n": 8,
+                "predicted": 0.0029015834822614106,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.1,
+                  0.2
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.2,
+                  0.3
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.3,
+                  0.4
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.4,
+                  0.5
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.5,
+                  0.6
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.6,
+                  0.7
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.7,
+                  0.8
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.8,
+                  0.9
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.9,
+                  1.0
+                ],
+                "n": 2,
+                "predicted": 0.99999999,
+                "observed": 1.0
+              }
+            ]
+          },
+          "raw": {
+            "n": 10,
+            "brier": 0.0016342609803417566,
+            "log_loss": 0.015866611670770674,
+            "reliability": [
+              {
+                "range": [
+                  0.0,
+                  0.1
+                ],
+                "n": 7,
+                "predicted": 0.0034405550423539768,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.1,
+                  0.2
+                ],
+                "n": 1,
+                "predicted": 0.12567552892113232,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.2,
+                  0.3
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.3,
+                  0.4
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.4,
+                  0.5
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.5,
+                  0.6
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.6,
+                  0.7
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.7,
+                  0.8
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.8,
+                  0.9
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.9,
+                  1.0
+                ],
+                "n": 2,
+                "predicted": 0.99999999,
+                "observed": 1.0
+              }
+            ]
+          }
+        },
+        {
+          "train_n": 28,
+          "test_windows": [
+            1796469000,
+            1796469300,
+            1796469600,
+            1796469900,
+            1796470200,
+            1796470500,
+            1796470800,
+            1796471100,
+            1796471400,
+            1796471700
+          ],
+          "calibrated": {
+            "n": 10,
+            "brier": 0.09832128482325499,
+            "log_loss": 0.47834559669217863,
+            "reliability": [
+              {
+                "range": [
+                  0.0,
+                  0.1
+                ],
+                "n": 5,
+                "predicted": 0.0021021573738277026,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.1,
+                  0.2
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.2,
+                  0.3
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.3,
+                  0.4
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.4,
+                  0.5
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.5,
+                  0.6
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.6,
+                  0.7
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.7,
+                  0.8
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.8,
+                  0.9
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.9,
+                  1.0
+                ],
+                "n": 5,
+                "predicted": 0.9973562382096958,
+                "observed": 0.8
+              }
+            ]
+          },
+          "raw": {
+            "n": 10,
+            "brier": 0.08346409452208084,
+            "log_loss": 0.25381509704072813,
+            "reliability": [
+              {
+                "range": [
+                  0.0,
+                  0.1
+                ],
+                "n": 5,
+                "predicted": 0.01687988760662359,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.1,
+                  0.2
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.2,
+                  0.3
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.3,
+                  0.4
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.4,
+                  0.5
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.5,
+                  0.6
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.6,
+                  0.7
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.7,
+                  0.8
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.8,
+                  0.9
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.9,
+                  1.0
+                ],
+                "n": 5,
+                "predicted": 0.9669768563525551,
+                "observed": 0.8
+              }
+            ]
+          }
+        }
+      ],
+      "observations": [
+        {
+          "window_start": 1796460300,
+          "market_id": "0x011a984988d9c59707a0e9d22bc55d20b1000000000000000000000000000000",
+          "ts": 1796460553.6953125,
+          "remaining": 46.3046875
+        },
+        {
+          "window_start": 1796460600,
+          "market_id": "0x01e7d7db789272e9b743c44897a85fdfa9000000000000000000000000000000",
+          "ts": 1796460854.0237415,
+          "remaining": 45.976258516311646
+        },
+        {
+          "window_start": 1796460900,
+          "market_id": "0x01186adb22bb87208dc8b41fcd43874a3e000000000000000000000000000000",
+          "ts": 1796461153.6494565,
+          "remaining": 46.35054349899292
+        },
+        {
+          "window_start": 1796461200,
+          "market_id": "0x01d13c4a92b747b1fdafc71846169bbb20000000000000000000000000000000",
+          "ts": 1796461452.438821,
+          "remaining": 47.5611789226532
+        },
+        {
+          "window_start": 1796461500,
+          "market_id": "0x01b332c3096f0b839523deecc9e971f113000000000000000000000000000000",
+          "ts": 1796461753.578689,
+          "remaining": 46.421310901641846
+        },
+        {
+          "window_start": 1796461800,
+          "market_id": "0x014a702c9da72875e800356edc483afa32000000000000000000000000000000",
+          "ts": 1796462054.4754019,
+          "remaining": 45.524598121643066
+        },
+        {
+          "window_start": 1796462100,
+          "market_id": "0x0149965249de261418a780c34c0d7d355a000000000000000000000000000000",
+          "ts": 1796462353.0895934,
+          "remaining": 46.91040658950806
+        },
+        {
+          "window_start": 1796462400,
+          "market_id": "0x01431f22312c436193c446d9f2049abe48000000000000000000000000000000",
+          "ts": 1796462653.486349,
+          "remaining": 46.51365089416504
+        },
+        {
+          "window_start": 1796462700,
+          "market_id": "0x01f3e75e5e3c227972989d2eb362962ad9000000000000000000000000000000",
+          "ts": 1796462953.9869354,
+          "remaining": 46.01306462287903
+        },
+        {
+          "window_start": 1796463000,
+          "market_id": "0x01e6ad01b377eba54b5bd15fecb81c9e8d000000000000000000000000000000",
+          "ts": 1796463253.538466,
+          "remaining": 46.46153402328491
+        },
+        {
+          "window_start": 1796463300,
+          "market_id": "0x01c0167b680cfd3fa6da8d00a634d92c06000000000000000000000000000000",
+          "ts": 1796463554.0897255,
+          "remaining": 45.910274505615234
+        },
+        {
+          "window_start": 1796463600,
+          "market_id": "0x015584a682c8413bb852cca65297cc438f000000000000000000000000000000",
+          "ts": 1796463853.266388,
+          "remaining": 46.733612060546875
+        },
+        {
+          "window_start": 1796463900,
+          "market_id": "0x01463ea894479cddc29953a7ba56dcd542000000000000000000000000000000",
+          "ts": 1796464153.0157685,
+          "remaining": 46.98423147201538
+        },
+        {
+          "window_start": 1796464200,
+          "market_id": "0x0123bffbad7b51a9d7bc93b480bcc2da5f000000000000000000000000000000",
+          "ts": 1796464453.3024628,
+          "remaining": 46.6975371837616
+        },
+        {
+          "window_start": 1796464500,
+          "market_id": "0x0154d4ceb4e660cf944b6d079310deb48a000000000000000000000000000000",
+          "ts": 1796464754.891259,
+          "remaining": 45.10874104499817
+        },
+        {
+          "window_start": 1796464800,
+          "market_id": "0x019c77906a70516f7ec9fc1abee1a90081000000000000000000000000000000",
+          "ts": 1796465053.0152755,
+          "remaining": 46.98472452163696
+        },
+        {
+          "window_start": 1796465100,
+          "market_id": "0x017a4b3a8e7465e361b57305b39dd58210000000000000000000000000000000",
+          "ts": 1796465354.7356758,
+          "remaining": 45.26432418823242
+        },
+        {
+          "window_start": 1796465400,
+          "market_id": "0x012721ada0b93cd3ea8dedff4f1d1a040c000000000000000000000000000000",
+          "ts": 1796465654.1818595,
+          "remaining": 45.818140506744385
+        },
+        {
+          "window_start": 1796465700,
+          "market_id": "0x01daeaa237a7f73a8ae06e028d7c5cc2f7000000000000000000000000000000",
+          "ts": 1796465953.2452495,
+          "remaining": 46.7547504901886
+        },
+        {
+          "window_start": 1796466000,
+          "market_id": "0x012ac69bc0fb93815dda14fde20f5b777e000000000000000000000000000000",
+          "ts": 1796466252.8971543,
+          "remaining": 47.102845668792725
+        },
+        {
+          "window_start": 1796466300,
+          "market_id": "0x015bdf793f395a487540afc1bae74b59b6000000000000000000000000000000",
+          "ts": 1796466552.921304,
+          "remaining": 47.07869601249695
+        },
+        {
+          "window_start": 1796466600,
+          "market_id": "0x01f70ef8212d888d3d8433acfdefef4bf5000000000000000000000000000000",
+          "ts": 1796466853.6353178,
+          "remaining": 46.3646821975708
+        },
+        {
+          "window_start": 1796466900,
+          "market_id": "0x01aaee65aa5fccae760282c47328b4578b000000000000000000000000000000",
+          "ts": 1796467154.2679229,
+          "remaining": 45.73207712173462
+        },
+        {
+          "window_start": 1796467200,
+          "market_id": "0x01d7c370341720217a0e76bc36b7d4e307000000000000000000000000000000",
+          "ts": 1796467452.8443456,
+          "remaining": 47.155654430389404
+        },
+        {
+          "window_start": 1796467500,
+          "market_id": "0x0153a9faf29bee18977d037fc9d0614ce2000000000000000000000000000000",
+          "ts": 1796467753.7512746,
+          "remaining": 46.24872541427612
+        },
+        {
+          "window_start": 1796467800,
+          "market_id": "0x01fad85913e7eb81fcc2d7e5e943f01078000000000000000000000000000000",
+          "ts": 1796468054.1277857,
+          "remaining": 45.87221431732178
+        },
+        {
+          "window_start": 1796468100,
+          "market_id": "0x01db458c344268c0d9a93f22e7c3f130a5000000000000000000000000000000",
+          "ts": 1796468353.521492,
+          "remaining": 46.47850799560547
+        },
+        {
+          "window_start": 1796468400,
+          "market_id": "0x019fce1e6a6e1df9b8606360bf0f211894000000000000000000000000000000",
+          "ts": 1796468654.4787776,
+          "remaining": 45.52122235298157
+        },
+        {
+          "window_start": 1796468700,
+          "market_id": "0x0149e7d286ffb21f68a0c314c2274ea5f1000000000000000000000000000000",
+          "ts": 1796468953.8831003,
+          "remaining": 46.116899728775024
+        },
+        {
+          "window_start": 1796469000,
+          "market_id": "0x01631372a7ebedbf413336968ba422df93000000000000000000000000000000",
+          "ts": 1796469253.0070574,
+          "remaining": 46.992942571640015
+        },
+        {
+          "window_start": 1796469300,
+          "market_id": "0x0144eb8e2fc560c3442b6e79422864f330000000000000000000000000000000",
+          "ts": 1796469553.2240582,
+          "remaining": 46.77594184875488
+        },
+        {
+          "window_start": 1796469600,
+          "market_id": "0x01c225cb267ff7bd226c9497ab71e0230b000000000000000000000000000000",
+          "ts": 1796469854.866291,
+          "remaining": 45.13370895385742
+        },
+        {
+          "window_start": 1796469900,
+          "market_id": "0x01ec9fe04e69643f03eae4b6d39de9af48000000000000000000000000000000",
+          "ts": 1796470153.4415772,
+          "remaining": 46.558422803878784
+        },
+        {
+          "window_start": 1796470200,
+          "market_id": "0x012c660c93c49239ec3e226425bd82617c000000000000000000000000000000",
+          "ts": 1796470454.5846887,
+          "remaining": 45.415311336517334
+        },
+        {
+          "window_start": 1796470500,
+          "market_id": "0x01d86d50e6eec4ce94b85d5dde81066d5d000000000000000000000000000000",
+          "ts": 1796470753.2121565,
+          "remaining": 46.787843465805054
+        },
+        {
+          "window_start": 1796470800,
+          "market_id": "0x01fbb478979de881d78fca5fed512f5455000000000000000000000000000000",
+          "ts": 1796471054.1263242,
+          "remaining": 45.87367582321167
+        },
+        {
+          "window_start": 1796471100,
+          "market_id": "0x013699e2037da02eb64eec9c828eda64cf000000000000000000000000000000",
+          "ts": 1796471352.8823044,
+          "remaining": 47.117695569992065
+        },
+        {
+          "window_start": 1796471400,
+          "market_id": "0x01954e9cb0117204c9c1ff056bd6de378c000000000000000000000000000000",
+          "ts": 1796471654.36245,
+          "remaining": 45.63755011558533
+        },
+        {
+          "window_start": 1796471700,
+          "market_id": "0x015c408eaa674c79a3230ae52c9c83421c000000000000000000000000000000",
+          "ts": 1796471953.9327052,
+          "remaining": 46.06729483604431
+        },
+        {
+          "window_start": 1796472000,
+          "market_id": "0x01100647bcd03c707947db370df35ed7e1000000000000000000000000000000",
+          "ts": 1796472252.731359,
+          "remaining": 47.268640995025635
+        },
+        {
+          "window_start": 1796472300,
+          "market_id": "0x01ca44102615e18e6c753d99f622f20e07000000000000000000000000000000",
+          "ts": 1796472554.2793708,
+          "remaining": 45.72062921524048
+        },
+        {
+          "window_start": 1796472600,
+          "market_id": "0x015d70af740751bd48381e7c32119b9c63000000000000000000000000000000",
+          "ts": 1796472854.9617147,
+          "remaining": 45.03828525543213
+        },
+        {
+          "window_start": 1796472900,
+          "market_id": "0x011aa61d1ad8bb2e8d99c33b565cf5f46e000000000000000000000000000000",
+          "ts": 1796473153.75413,
+          "remaining": 46.2458701133728
+        },
+        {
+          "window_start": 1796473200,
+          "market_id": "0x0107a31922de1eb47cdc01b8239d2d1914000000000000000000000000000000",
+          "ts": 1796473452.898648,
+          "remaining": 47.10135197639465
+        },
+        {
+          "window_start": 1796473500,
+          "market_id": "0x01c8463c88802f8402c91fc6c0610c1e15000000000000000000000000000000",
+          "ts": 1796473754.1795533,
+          "remaining": 45.820446729660034
+        },
+        {
+          "window_start": 1796473800,
+          "market_id": "0x01e6a00bfdf4452f80f48afbca69d6ecb0000000000000000000000000000000",
+          "ts": 1796474053.5969238,
+          "remaining": 46.403076171875
+        },
+        {
+          "window_start": 1796474100,
+          "market_id": "0x0186ca47f14c5763a089607965c3de2a18000000000000000000000000000000",
+          "ts": 1796474354.4929872,
+          "remaining": 45.50701284408569
+        },
+        {
+          "window_start": 1796474400,
+          "market_id": "0x01d71d459235c8eed3f2937a05cbd0cf91000000000000000000000000000000",
+          "ts": 1796474652.9032445,
+          "remaining": 47.096755504608154
+        },
+        {
+          "window_start": 1796474700,
+          "market_id": "0x01958fdcb53525914fe58cdf2c2d240f22000000000000000000000000000000",
+          "ts": 1796474954.9168832,
+          "remaining": 45.08311676979065
+        },
+        {
+          "window_start": 1796475000,
+          "market_id": "0x017990766f64968ac1c80e7c09e89be723000000000000000000000000000000",
+          "ts": 1796475253.1480353,
+          "remaining": 46.851964712142944
+        },
+        {
+          "window_start": 1796475300,
+          "market_id": "0x010cbeeb5b2ad09385c7eb3a82833ecbcf000000000000000000000000000000",
+          "ts": 1796475553.8548043,
+          "remaining": 46.145195722579956
+        },
+        {
+          "window_start": 1796475600,
+          "market_id": "0x0180b27e5cd16bd6bda02ada3c8ae28cea000000000000000000000000000000",
+          "ts": 1796475853.6537707,
+          "remaining": 46.34622931480408
+        },
+        {
+          "window_start": 1796475900,
+          "market_id": "0x0123d1dc875b540d5338f5b4934b706694000000000000000000000000000000",
+          "ts": 1796476154.852492,
+          "remaining": 45.14750790596008
+        },
+        {
+          "window_start": 1796476200,
+          "market_id": "0x01f0ad7147ea44017a49e0494e0ee3e93f000000000000000000000000000000",
+          "ts": 1796476453.9374955,
+          "remaining": 46.062504529953
+        },
+        {
+          "window_start": 1796476500,
+          "market_id": "0x011bf3ac61f1c9e198de54b0051d58f694000000000000000000000000000000",
+          "ts": 1796476754.328135,
+          "remaining": 45.67186498641968
+        },
+        {
+          "window_start": 1796476800,
+          "market_id": "0x0162384604f3e2c1fc8e4efb7c9911e534000000000000000000000000000000",
+          "ts": 1796477054.8054483,
+          "remaining": 45.19455170631409
+        },
+        {
+          "window_start": 1796477100,
+          "market_id": "0x01f23d93bcf4f4416fa9dd6f8d3da2bc56000000000000000000000000000000",
+          "ts": 1796477353.6964388,
+          "remaining": 46.303561210632324
+        },
+        {
+          "window_start": 1796477400,
+          "market_id": "0x01349484910a3a699d8c7c0bc94ed1d139000000000000000000000000000000",
+          "ts": 1796477653.367402,
+          "remaining": 46.63259792327881
+        },
+        {
+          "window_start": 1796477700,
+          "market_id": "0x01858f52df50292aff1899e1a9672e98ba000000000000000000000000000000",
+          "ts": 1796477954.5788288,
+          "remaining": 45.42117118835449
+        },
+        {
+          "window_start": 1796478000,
+          "market_id": "0x0103ef8366dc3a899f69dce7ea1cbb7858000000000000000000000000000000",
+          "ts": 1796478254.5267358,
+          "remaining": 45.47326421737671
+        },
+        {
+          "window_start": 1796478300,
+          "market_id": "0x014838814a83170905b596e1ddd58aa2f7000000000000000000000000000000",
+          "ts": 1796478554.413105,
+          "remaining": 45.58689498901367
+        },
+        {
+          "window_start": 1796478600,
+          "market_id": "0x011a2942fe5f88f7bf9ec4d599ba9de55d000000000000000000000000000000",
+          "ts": 1796478854.3365517,
+          "remaining": 45.663448333740234
+        }
+      ]
+    },
+    "late": {
+      "a": 0.12866586562157187,
+      "b": 1.3970995320186765,
+      "margin": null,
+      "qualified": false,
+      "reason": "候选模型：样本及独立交易验证未批准",
+      "counts": [
+        37,
+        12,
+        12
+      ],
+      "label_delay_exclusions": [
+        1,
+        1
+      ],
+      "minimum_sample_gate": false,
+      "pooled_fit": false,
+      "validation": {
+        "n": 12,
+        "brier": 0.011372987566376502,
+        "log_loss": 0.04589151200534237,
+        "reliability": [
+          {
+            "range": [
+              0.0,
+              0.1
+            ],
+            "n": 6,
+            "predicted": 9.999999999999999e-09,
+            "observed": 0.0
+          },
+          {
+            "range": [
+              0.1,
+              0.2
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.2,
+              0.3
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.3,
+              0.4
+            ],
+            "n": 1,
+            "predicted": 0.3572049808475587,
+            "observed": 0.0
+          },
+          {
+            "range": [
+              0.4,
+              0.5
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.5,
+              0.6
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.6,
+              0.7
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.7,
+              0.8
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.8,
+              0.9
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.9,
+              1.0
+            ],
+            "n": 5,
+            "predicted": 0.9791933235903867,
+            "observed": 1.0
+          }
+        ]
+      },
+      "test": {
+        "n": 12,
+        "brier": 1.0000000058622193e-16,
+        "log_loss": 1.0000000100247592e-08,
+        "reliability": [
+          {
+            "range": [
+              0.0,
+              0.1
+            ],
+            "n": 5,
+            "predicted": 1e-08,
+            "observed": 0.0
+          },
+          {
+            "range": [
+              0.1,
+              0.2
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.2,
+              0.3
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.3,
+              0.4
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.4,
+              0.5
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.5,
+              0.6
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.6,
+              0.7
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.7,
+              0.8
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.8,
+              0.9
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.9,
+              1.0
+            ],
+            "n": 7,
+            "predicted": 0.99999999,
+            "observed": 1.0
+          }
+        ]
+      },
+      "entry_diagnostics": {
+        "train": {
+          "policies": {
+            "raw": {
+              "summary": {
+                "n": 1,
+                "mean_probability": 0.2876785907225836,
+                "win_rate": 0.0,
+                "mean_model_edge": 0.037678590722583616,
+                "mean_settlement_edge": -0.25,
+                "model_brier": 0.08275897156013177,
+                "market_brier": 0.060024999999999995
+              },
+              "by_price": {
+                "0.00-0.50": {
+                  "n": 1,
+                  "mean_probability": 0.2876785907225836,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.037678590722583616,
+                  "mean_settlement_edge": -0.25,
+                  "model_brier": 0.08275897156013177,
+                  "market_brier": 0.060024999999999995
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 0
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              },
+              "by_probability": {
+                "0.00-0.50": {
+                  "n": 1,
+                  "mean_probability": 0.2876785907225836,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.037678590722583616,
+                  "mean_settlement_edge": -0.25,
+                  "model_brier": 0.08275897156013177,
+                  "market_brier": 0.060024999999999995
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 0
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              }
+            },
+            "buffered": {
+              "summary": {
+                "n": 0
+              },
+              "by_price": {
+                "0.00-0.50": {
+                  "n": 0
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 0
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              },
+              "by_probability": {
+                "0.00-0.50": {
+                  "n": 0
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 0
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              }
+            }
+          },
+          "excluded_quotes": 35,
+          "fee_per_share": 0.0,
+          "heuristic_margin": 0.02,
+          "minimum_edge": 0.03,
+          "limitation": "每市场每固定时点最多选一个方向；使用卖一，无深度成交保证；结算edge不是账户收益"
+        },
+        "validation": {
+          "policies": {
+            "raw": {
+              "summary": {
+                "n": 1,
+                "mean_probability": 0.17763066647312575,
+                "win_rate": 0.0,
+                "mean_model_edge": 0.03763066647312574,
+                "mean_settlement_edge": -0.14,
+                "model_brier": 0.031552653671686845,
+                "market_brier": 0.018225
+              },
+              "by_price": {
+                "0.00-0.50": {
+                  "n": 1,
+                  "mean_probability": 0.17763066647312575,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.03763066647312574,
+                  "mean_settlement_edge": -0.14,
+                  "model_brier": 0.031552653671686845,
+                  "market_brier": 0.018225
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 0
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              },
+              "by_probability": {
+                "0.00-0.50": {
+                  "n": 1,
+                  "mean_probability": 0.17763066647312575,
+                  "win_rate": 0.0,
+                  "mean_model_edge": 0.03763066647312574,
+                  "mean_settlement_edge": -0.14,
+                  "model_brier": 0.031552653671686845,
+                  "market_brier": 0.018225
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 0
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              }
+            },
+            "buffered": {
+              "summary": {
+                "n": 0
+              },
+              "by_price": {
+                "0.00-0.50": {
+                  "n": 0
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 0
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              },
+              "by_probability": {
+                "0.00-0.50": {
+                  "n": 0
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 0
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              }
+            }
+          },
+          "excluded_quotes": 10,
+          "fee_per_share": 0.0,
+          "heuristic_margin": 0.02,
+          "minimum_edge": 0.03,
+          "limitation": "每市场每固定时点最多选一个方向；使用卖一，无深度成交保证；结算edge不是账户收益"
+        },
+        "test": {
+          "policies": {
+            "raw": {
+              "summary": {
+                "n": 0
+              },
+              "by_price": {
+                "0.00-0.50": {
+                  "n": 0
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 0
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              },
+              "by_probability": {
+                "0.00-0.50": {
+                  "n": 0
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 0
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              }
+            },
+            "buffered": {
+              "summary": {
+                "n": 0
+              },
+              "by_price": {
+                "0.00-0.50": {
+                  "n": 0
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 0
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              },
+              "by_probability": {
+                "0.00-0.50": {
+                  "n": 0
+                },
+                "0.50-0.70": {
+                  "n": 0
+                },
+                "0.70-0.90": {
+                  "n": 0
+                },
+                "0.90-1.01": {
+                  "n": 0
+                }
+              }
+            }
+          },
+          "excluded_quotes": 12,
+          "fee_per_share": 0.0,
+          "heuristic_margin": 0.02,
+          "minimum_edge": 0.03,
+          "limitation": "每市场每固定时点最多选一个方向；使用卖一，无深度成交保证；结算edge不是账户收益"
+        }
+      },
+      "raw_test": {
+        "n": 12,
+        "brier": 1.0000000058622193e-16,
+        "log_loss": 1.0000000100247592e-08,
+        "reliability": [
+          {
+            "range": [
+              0.0,
+              0.1
+            ],
+            "n": 5,
+            "predicted": 1e-08,
+            "observed": 0.0
+          },
+          {
+            "range": [
+              0.1,
+              0.2
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.2,
+              0.3
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.3,
+              0.4
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.4,
+              0.5
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.5,
+              0.6
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.6,
+              0.7
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.7,
+              0.8
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.8,
+              0.9
+            ],
+            "n": 0,
+            "predicted": null,
+            "observed": null
+          },
+          {
+            "range": [
+              0.9,
+              1.0
+            ],
+            "n": 7,
+            "predicted": 0.99999999,
+            "observed": 1.0
+          }
+        ]
+      },
+      "paired_model_test": null,
+      "market_baseline_test": null,
+      "paired_brier_interval": null,
+      "rolling": [
+        {
+          "train_n": 19,
+          "test_windows": [
+            1796466000,
+            1796466300,
+            1796466600,
+            1796466900,
+            1796467200,
+            1796467500,
+            1796467800,
+            1796468100,
+            1796468400,
+            1796468700
+          ],
+          "calibrated": {
+            "n": 10,
+            "brier": 1.0000000020099039e-16,
+            "log_loss": 1.0000000100247592e-08,
+            "reliability": [
+              {
+                "range": [
+                  0.0,
+                  0.1
+                ],
+                "n": 8,
+                "predicted": 9.999999999999999e-09,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.1,
+                  0.2
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.2,
+                  0.3
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.3,
+                  0.4
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.4,
+                  0.5
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.5,
+                  0.6
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.6,
+                  0.7
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.7,
+                  0.8
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.8,
+                  0.9
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.9,
+                  1.0
+                ],
+                "n": 2,
+                "predicted": 0.99999999,
+                "observed": 1.0
+              }
+            ]
+          },
+          "raw": {
+            "n": 10,
+            "brier": 1.0671577943286975e-14,
+            "log_loss": 4.152934282692086e-08,
+            "reliability": [
+              {
+                "range": [
+                  0.0,
+                  0.1
+                ],
+                "n": 8,
+                "predicted": 4.941167180044599e-08,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.1,
+                  0.2
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.2,
+                  0.3
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.3,
+                  0.4
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.4,
+                  0.5
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.5,
+                  0.6
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.6,
+                  0.7
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.7,
+                  0.8
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.8,
+                  0.9
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.9,
+                  1.0
+                ],
+                "n": 2,
+                "predicted": 0.99999999,
+                "observed": 1.0
+              }
+            ]
+          }
+        },
+        {
+          "train_n": 29,
+          "test_windows": [
+            1796469000,
+            1796469300,
+            1796469600,
+            1796469900,
+            1796470200,
+            1796470500,
+            1796470800,
+            1796471100,
+            1796471400,
+            1796471700
+          ],
+          "calibrated": {
+            "n": 10,
+            "brier": 0.01258039559657798,
+            "log_loss": 0.043803981854203616,
+            "reliability": [
+              {
+                "range": [
+                  0.0,
+                  0.1
+                ],
+                "n": 5,
+                "predicted": 3.5187494862948615e-06,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.1,
+                  0.2
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.2,
+                  0.3
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.3,
+                  0.4
+                ],
+                "n": 1,
+                "predicted": 0.354688533304426,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.4,
+                  0.5
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.5,
+                  0.6
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.6,
+                  0.7
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.7,
+                  0.8
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.8,
+                  0.9
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.9,
+                  1.0
+                ],
+                "n": 4,
+                "predicted": 0.99999999,
+                "observed": 1.0
+              }
+            ]
+          },
+          "raw": {
+            "n": 10,
+            "brier": 0.014031001873757495,
+            "log_loss": 0.04698685074631626,
+            "reliability": [
+              {
+                "range": [
+                  0.0,
+                  0.1
+                ],
+                "n": 5,
+                "predicted": 0.0001074841840656469,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.1,
+                  0.2
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.2,
+                  0.3
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.3,
+                  0.4
+                ],
+                "n": 1,
+                "predicted": 0.3745794040778545,
+                "observed": 0.0
+              },
+              {
+                "range": [
+                  0.4,
+                  0.5
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.5,
+                  0.6
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.6,
+                  0.7
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.7,
+                  0.8
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.8,
+                  0.9
+                ],
+                "n": 0,
+                "predicted": null,
+                "observed": null
+              },
+              {
+                "range": [
+                  0.9,
+                  1.0
+                ],
+                "n": 4,
+                "predicted": 0.99999999,
+                "observed": 1.0
+              }
+            ]
+          }
+        }
+      ],
+      "observations": [
+        {
+          "window_start": 1796460000,
+          "market_id": "0x01782b76390f9abfa5758fd24815339430000000000000000000000000000000",
+          "ts": 1796460278.2368326,
+          "remaining": 21.76316738128662
+        },
+        {
+          "window_start": 1796460300,
+          "market_id": "0x011a984988d9c59707a0e9d22bc55d20b1000000000000000000000000000000",
+          "ts": 1796460578.211341,
+          "remaining": 21.78865909576416
+        },
+        {
+          "window_start": 1796460600,
+          "market_id": "0x01e7d7db789272e9b743c44897a85fdfa9000000000000000000000000000000",
+          "ts": 1796460878.6656024,
+          "remaining": 21.334397554397583
+        },
+        {
+          "window_start": 1796460900,
+          "market_id": "0x01186adb22bb87208dc8b41fcd43874a3e000000000000000000000000000000",
+          "ts": 1796461178.2446332,
+          "remaining": 21.755366802215576
+        },
+        {
+          "window_start": 1796461200,
+          "market_id": "0x01d13c4a92b747b1fdafc71846169bbb20000000000000000000000000000000",
+          "ts": 1796461477.377501,
+          "remaining": 22.622498989105225
+        },
+        {
+          "window_start": 1796461500,
+          "market_id": "0x01b332c3096f0b839523deecc9e971f113000000000000000000000000000000",
+          "ts": 1796461778.529761,
+          "remaining": 21.47023892402649
+        },
+        {
+          "window_start": 1796461800,
+          "market_id": "0x014a702c9da72875e800356edc483afa32000000000000000000000000000000",
+          "ts": 1796462079.0454946,
+          "remaining": 20.954505443572998
+        },
+        {
+          "window_start": 1796462100,
+          "market_id": "0x0149965249de261418a780c34c0d7d355a000000000000000000000000000000",
+          "ts": 1796462379.9801452,
+          "remaining": 20.01985478401184
+        },
+        {
+          "window_start": 1796462400,
+          "market_id": "0x01431f22312c436193c446d9f2049abe48000000000000000000000000000000",
+          "ts": 1796462678.296949,
+          "remaining": 21.70305109024048
+        },
+        {
+          "window_start": 1796462700,
+          "market_id": "0x01f3e75e5e3c227972989d2eb362962ad9000000000000000000000000000000",
+          "ts": 1796462978.9890597,
+          "remaining": 21.010940313339233
+        },
+        {
+          "window_start": 1796463000,
+          "market_id": "0x01e6ad01b377eba54b5bd15fecb81c9e8d000000000000000000000000000000",
+          "ts": 1796463278.352008,
+          "remaining": 21.64799189567566
+        },
+        {
+          "window_start": 1796463300,
+          "market_id": "0x01c0167b680cfd3fa6da8d00a634d92c06000000000000000000000000000000",
+          "ts": 1796463579.2852397,
+          "remaining": 20.714760303497314
+        },
+        {
+          "window_start": 1796463600,
+          "market_id": "0x015584a682c8413bb852cca65297cc438f000000000000000000000000000000",
+          "ts": 1796463877.9935277,
+          "remaining": 22.00647234916687
+        },
+        {
+          "window_start": 1796463900,
+          "market_id": "0x01463ea894479cddc29953a7ba56dcd542000000000000000000000000000000",
+          "ts": 1796464178.085285,
+          "remaining": 21.914715051651
+        },
+        {
+          "window_start": 1796464200,
+          "market_id": "0x0123bffbad7b51a9d7bc93b480bcc2da5f000000000000000000000000000000",
+          "ts": 1796464478.0024538,
+          "remaining": 21.997546195983887
+        },
+        {
+          "window_start": 1796464500,
+          "market_id": "0x0154d4ceb4e660cf944b6d079310deb48a000000000000000000000000000000",
+          "ts": 1796464779.505728,
+          "remaining": 20.494271993637085
+        },
+        {
+          "window_start": 1796464800,
+          "market_id": "0x019c77906a70516f7ec9fc1abee1a90081000000000000000000000000000000",
+          "ts": 1796465077.779127,
+          "remaining": 22.2208731174469
+        },
+        {
+          "window_start": 1796465100,
+          "market_id": "0x017a4b3a8e7465e361b57305b39dd58210000000000000000000000000000000",
+          "ts": 1796465379.8107293,
+          "remaining": 20.189270734786987
+        },
+        {
+          "window_start": 1796465400,
+          "market_id": "0x012721ada0b93cd3ea8dedff4f1d1a040c000000000000000000000000000000",
+          "ts": 1796465678.9677806,
+          "remaining": 21.032219409942627
+        },
+        {
+          "window_start": 1796465700,
+          "market_id": "0x01daeaa237a7f73a8ae06e028d7c5cc2f7000000000000000000000000000000",
+          "ts": 1796465978.196362,
+          "remaining": 21.803637981414795
+        },
+        {
+          "window_start": 1796466000,
+          "market_id": "0x012ac69bc0fb93815dda14fde20f5b777e000000000000000000000000000000",
+          "ts": 1796466279.7259195,
+          "remaining": 20.274080514907837
+        },
+        {
+          "window_start": 1796466300,
+          "market_id": "0x015bdf793f395a487540afc1bae74b59b6000000000000000000000000000000",
+          "ts": 1796466577.7880847,
+          "remaining": 22.211915254592896
+        },
+        {
+          "window_start": 1796466600,
+          "market_id": "0x01f70ef8212d888d3d8433acfdefef4bf5000000000000000000000000000000",
+          "ts": 1796466879.3071034,
+          "remaining": 20.692896604537964
+        },
+        {
+          "window_start": 1796466900,
+          "market_id": "0x01aaee65aa5fccae760282c47328b4578b000000000000000000000000000000",
+          "ts": 1796467177.5812404,
+          "remaining": 22.41875958442688
+        },
+        {
+          "window_start": 1796467200,
+          "market_id": "0x01d7c370341720217a0e76bc36b7d4e307000000000000000000000000000000",
+          "ts": 1796467478.2781117,
+          "remaining": 21.721888303756714
+        },
+        {
+          "window_start": 1796467500,
+          "market_id": "0x0153a9faf29bee18977d037fc9d0614ce2000000000000000000000000000000",
+          "ts": 1796467779.1956327,
+          "remaining": 20.804367303848267
+        },
+        {
+          "window_start": 1796467800,
+          "market_id": "0x01fad85913e7eb81fcc2d7e5e943f01078000000000000000000000000000000",
+          "ts": 1796468079.9776154,
+          "remaining": 20.022384643554688
+        },
+        {
+          "window_start": 1796468100,
+          "market_id": "0x01db458c344268c0d9a93f22e7c3f130a5000000000000000000000000000000",
+          "ts": 1796468379.239736,
+          "remaining": 20.760263919830322
+        },
+        {
+          "window_start": 1796468400,
+          "market_id": "0x019fce1e6a6e1df9b8606360bf0f211894000000000000000000000000000000",
+          "ts": 1796468678.0358992,
+          "remaining": 21.96410083770752
+        },
+        {
+          "window_start": 1796468700,
+          "market_id": "0x0149e7d286ffb21f68a0c314c2274ea5f1000000000000000000000000000000",
+          "ts": 1796468979.3591518,
+          "remaining": 20.64084815979004
+        },
+        {
+          "window_start": 1796469000,
+          "market_id": "0x01631372a7ebedbf413336968ba422df93000000000000000000000000000000",
+          "ts": 1796469278.3388698,
+          "remaining": 21.66113018989563
+        },
+        {
+          "window_start": 1796469300,
+          "market_id": "0x0144eb8e2fc560c3442b6e79422864f330000000000000000000000000000000",
+          "ts": 1796469578.414672,
+          "remaining": 21.585328102111816
+        },
+        {
+          "window_start": 1796469600,
+          "market_id": "0x01c225cb267ff7bd226c9497ab71e0230b000000000000000000000000000000",
+          "ts": 1796469879.8783867,
+          "remaining": 20.121613264083862
+        },
+        {
+          "window_start": 1796469900,
+          "market_id": "0x01ec9fe04e69643f03eae4b6d39de9af48000000000000000000000000000000",
+          "ts": 1796470178.5745473,
+          "remaining": 21.425452709197998
+        },
+        {
+          "window_start": 1796470200,
+          "market_id": "0x012c660c93c49239ec3e226425bd82617c000000000000000000000000000000",
+          "ts": 1796470479.6344285,
+          "remaining": 20.36557149887085
+        },
+        {
+          "window_start": 1796470500,
+          "market_id": "0x01d86d50e6eec4ce94b85d5dde81066d5d000000000000000000000000000000",
+          "ts": 1796470778.2866778,
+          "remaining": 21.713322162628174
+        },
+        {
+          "window_start": 1796470800,
+          "market_id": "0x01fbb478979de881d78fca5fed512f5455000000000000000000000000000000",
+          "ts": 1796471079.5029783,
+          "remaining": 20.497021675109863
+        },
+        {
+          "window_start": 1796471100,
+          "market_id": "0x013699e2037da02eb64eec9c828eda64cf000000000000000000000000000000",
+          "ts": 1796471378.0620606,
+          "remaining": 21.937939405441284
+        },
+        {
+          "window_start": 1796471400,
+          "market_id": "0x01954e9cb0117204c9c1ff056bd6de378c000000000000000000000000000000",
+          "ts": 1796471679.894298,
+          "remaining": 20.10570192337036
+        },
+        {
+          "window_start": 1796471700,
+          "market_id": "0x015c408eaa674c79a3230ae52c9c83421c000000000000000000000000000000",
+          "ts": 1796471979.1498218,
+          "remaining": 20.850178241729736
+        },
+        {
+          "window_start": 1796472000,
+          "market_id": "0x01100647bcd03c707947db370df35ed7e1000000000000000000000000000000",
+          "ts": 1796472277.976685,
+          "remaining": 22.023314952850342
+        },
+        {
+          "window_start": 1796472300,
+          "market_id": "0x01ca44102615e18e6c753d99f622f20e07000000000000000000000000000000",
+          "ts": 1796472579.432425,
+          "remaining": 20.567574977874756
+        },
+        {
+          "window_start": 1796472600,
+          "market_id": "0x015d70af740751bd48381e7c32119b9c63000000000000000000000000000000",
+          "ts": 1796472877.9915843,
+          "remaining": 22.008415699005127
+        },
+        {
+          "window_start": 1796472900,
+          "market_id": "0x011aa61d1ad8bb2e8d99c33b565cf5f46e000000000000000000000000000000",
+          "ts": 1796473179.043926,
+          "remaining": 20.956073999404907
+        },
+        {
+          "window_start": 1796473200,
+          "market_id": "0x0107a31922de1eb47cdc01b8239d2d1914000000000000000000000000000000",
+          "ts": 1796473478.5714822,
+          "remaining": 21.428517818450928
+        },
+        {
+          "window_start": 1796473500,
+          "market_id": "0x01c8463c88802f8402c91fc6c0610c1e15000000000000000000000000000000",
+          "ts": 1796473777.6706936,
+          "remaining": 22.32930636405945
+        },
+        {
+          "window_start": 1796473800,
+          "market_id": "0x01e6a00bfdf4452f80f48afbca69d6ecb0000000000000000000000000000000",
+          "ts": 1796474079.6895146,
+          "remaining": 20.310485363006592
+        },
+        {
+          "window_start": 1796474100,
+          "market_id": "0x0186ca47f14c5763a089607965c3de2a18000000000000000000000000000000",
+          "ts": 1796474378.0365767,
+          "remaining": 21.963423252105713
+        },
+        {
+          "window_start": 1796474400,
+          "market_id": "0x01d71d459235c8eed3f2937a05cbd0cf91000000000000000000000000000000",
+          "ts": 1796474678.3625824,
+          "remaining": 21.637417554855347
+        },
+        {
+          "window_start": 1796474700,
+          "market_id": "0x01958fdcb53525914fe58cdf2c2d240f22000000000000000000000000000000",
+          "ts": 1796474978.3719652,
+          "remaining": 21.628034830093384
+        },
+        {
+          "window_start": 1796475000,
+          "market_id": "0x017990766f64968ac1c80e7c09e89be723000000000000000000000000000000",
+          "ts": 1796475278.8346088,
+          "remaining": 21.165391206741333
+        },
+        {
+          "window_start": 1796475300,
+          "market_id": "0x010cbeeb5b2ad09385c7eb3a82833ecbcf000000000000000000000000000000",
+          "ts": 1796475578.838385,
+          "remaining": 21.161614894866943
+        },
+        {
+          "window_start": 1796475600,
+          "market_id": "0x0180b27e5cd16bd6bda02ada3c8ae28cea000000000000000000000000000000",
+          "ts": 1796475878.4871633,
+          "remaining": 21.512836694717407
+        },
+        {
+          "window_start": 1796475900,
+          "market_id": "0x0123d1dc875b540d5338f5b4934b706694000000000000000000000000000000",
+          "ts": 1796476179.802873,
+          "remaining": 20.197127103805542
+        },
+        {
+          "window_start": 1796476200,
+          "market_id": "0x01f0ad7147ea44017a49e0494e0ee3e93f000000000000000000000000000000",
+          "ts": 1796476479.0248017,
+          "remaining": 20.97519826889038
+        },
+        {
+          "window_start": 1796476500,
+          "market_id": "0x011bf3ac61f1c9e198de54b0051d58f694000000000000000000000000000000",
+          "ts": 1796476779.300208,
+          "remaining": 20.69979190826416
+        },
+        {
+          "window_start": 1796476800,
+          "market_id": "0x0162384604f3e2c1fc8e4efb7c9911e534000000000000000000000000000000",
+          "ts": 1796477077.842624,
+          "remaining": 22.157376050949097
+        },
+        {
+          "window_start": 1796477100,
+          "market_id": "0x01f23d93bcf4f4416fa9dd6f8d3da2bc56000000000000000000000000000000",
+          "ts": 1796477378.8228424,
+          "remaining": 21.177157640457153
+        },
+        {
+          "window_start": 1796477400,
+          "market_id": "0x01349484910a3a699d8c7c0bc94ed1d139000000000000000000000000000000",
+          "ts": 1796477678.4355736,
+          "remaining": 21.56442642211914
+        },
+        {
+          "window_start": 1796477700,
+          "market_id": "0x01858f52df50292aff1899e1a9672e98ba000000000000000000000000000000",
+          "ts": 1796477977.93038,
+          "remaining": 22.06961989402771
+        },
+        {
+          "window_start": 1796478000,
+          "market_id": "0x0103ef8366dc3a899f69dce7ea1cbb7858000000000000000000000000000000",
+          "ts": 1796478279.5715418,
+          "remaining": 20.428458213806152
+        },
+        {
+          "window_start": 1796478300,
+          "market_id": "0x014838814a83170905b596e1ddd58aa2f7000000000000000000000000000000",
+          "ts": 1796478578.962704,
+          "remaining": 21.037296056747437
+        },
+        {
+          "window_start": 1796478600,
+          "market_id": "0x011a2942fe5f88f7bf9ec4d599ba9de55d000000000000000000000000000000",
+          "ts": 1796478879.5500793,
+          "remaining": 20.449920654296875
+        }
+      ]
+    }
+  },
+  "approval": "candidate_only",
+  "limitations": [
+    "固定时点结果不代表时间段内任意时刻已验证",
+    "概率评分不是交易收益验证；不生成可交易的误差上界",
+    "仅覆盖已采集市场；按连续市场块估计区间"
+  ],
+  "source_sha256": "98867b450c454b7ad97904e74822e2d07f3762e38c582d41c392b03dfd58a323",
+  "script_sha256": "fa36333a19d467d0677fee9995ac186b8ea0ac89bf7af125adbbeaa658f70d36",
+  "implementation_sha256": "865bf16dd2f71b64ba8a30e3dbe69df0bbaefbbb0332f101e1e44bd5adbefce9",
+  "entry_diagnostics_sha256": "ff0ac41e0309d15f64afbead413d2827281615e4e36c89118da936b23e964624"
+}

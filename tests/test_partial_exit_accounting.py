@@ -110,6 +110,9 @@ def test_validation_budget_cannot_expand_with_old_200_setting(ledger,monkeypatch
     monkeypatch.setattr(sizing,'get_state',lambda: state)
     monkeypatch.setattr(sizing,'PAPER_TRADING',True)
     monkeypatch.setattr(sizing,'PAPER_VALIDATION_BUDGET',200)
+    monkeypatch.setattr(sizing,'PAPER_VALIDATION_DAILY_CAP',20)
+    monkeypatch.setattr(sizing,'PAPER_VALIDATION_SINGLE_CAP',5)
+    monkeypatch.setattr(sizing,'PAPER_VALIDATION_TOTAL_CAP',10)
     monkeypatch.setattr(sizing,'probability',lambda *args: None)
     assert sizing.budget(.8,'YES',120,.6)[0] == 5
     state.daily_pnl = 10

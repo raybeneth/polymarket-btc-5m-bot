@@ -1,0 +1,1550 @@
+{
+  "version": 1,
+  "cohort": "固定相同历史入场；不模拟资金释放后的新入场",
+  "trades": [
+    {
+      "order_id": "PAPER-62182794",
+      "market_id": "0x0180b27e5cd16bd6bda02ada3c8ae28cea000000000000000000000000000000",
+      "side": "NO",
+      "actual_reason": "VALUE_EXIT",
+      "policies": {
+        "actual": {
+          "pnl": -152.6345,
+          "events": [
+            {
+              "ts": 1796475708.7323477,
+              "pnl": -1.5555999999999992
+            },
+            {
+              "ts": 1796475778.443115,
+              "pnl": -125.78889999999997
+            },
+            {
+              "ts": 1796475780.9310887,
+              "pnl": -25.29000000000001
+            }
+          ]
+        },
+        "hold": {
+          "pnl": -199.998,
+          "events": [
+            {
+              "ts": 1796475900.0,
+              "pnl": -199.998
+            }
+          ]
+        },
+        "full_delay0": {
+          "pnl": -145.8063,
+          "events": [
+            {
+              "ts": 1796475780.6748514,
+              "shares": 487.8,
+              "net_proceeds": 54.1917,
+              "pnl": -145.8063,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "full_delay1": {
+          "pnl": -199.998,
+          "events": [
+            {
+              "ts": 1796475900.0,
+              "shares": 487.8,
+              "net_proceeds": 0.0,
+              "pnl": -199.998,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 487.8,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay0": {
+          "pnl": -151.89779999999996,
+          "events": [
+            {
+              "ts": 1796475708.5104597,
+              "shares": 15.07,
+              "net_proceeds": 4.9731000000000005,
+              "pnl": -1.2055999999999987,
+              "reason": "EXIT"
+            },
+            {
+              "ts": 1796475708.729762,
+              "shares": 5.0,
+              "net_proceeds": 1.7000000000000002,
+              "pnl": -0.34999999999999964,
+              "reason": "EXIT"
+            },
+            {
+              "ts": 1796475778.2153826,
+              "shares": 253.51,
+              "net_proceeds": 18.5156,
+              "pnl": -85.42349999999999,
+              "reason": "EXIT"
+            },
+            {
+              "ts": 1796475778.440568,
+              "shares": 136.94,
+              "net_proceeds": 13.4634,
+              "pnl": -42.681999999999995,
+              "reason": "EXIT"
+            },
+            {
+              "ts": 1796475780.6748514,
+              "shares": 77.28,
+              "net_proceeds": 9.4481,
+              "pnl": -22.2367,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 2.842170943040401e-14,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay1": {
+          "pnl": -145.8063,
+          "events": [
+            {
+              "ts": 1796475780.6748514,
+              "shares": 487.8,
+              "net_proceeds": 54.1917,
+              "pnl": -145.8063,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay0": {
+          "pnl": -187.63699999999997,
+          "events": [
+            {
+              "ts": 1796475783.1681159,
+              "shares": 123.61,
+              "net_proceeds": 12.361,
+              "pnl": -38.31909999999999,
+              "reason": "EXIT"
+            },
+            {
+              "ts": 1796475900.0,
+              "shares": 364.19,
+              "net_proceeds": 0.0,
+              "pnl": -149.31789999999998,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 364.19,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay1": {
+          "pnl": -157.7062,
+          "events": [
+            {
+              "ts": 1796475785.431605,
+              "shares": 369.4,
+              "net_proceeds": 42.2918,
+              "pnl": -109.16219999999998,
+              "reason": "EXIT"
+            },
+            {
+              "ts": 1796475900.0,
+              "shares": 118.40000000000003,
+              "net_proceeds": 0.0,
+              "pnl": -48.54400000000001,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 118.40000000000003,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        }
+      },
+      "baseline_difference": 6.82820000000001,
+      "actual_minus_hold": 47.36349999999999
+    },
+    {
+      "order_id": "PAPER-965c4981",
+      "market_id": "0x0123d1dc875b540d5338f5b4934b706694000000000000000000000000000000",
+      "side": "NO",
+      "actual_reason": "VALUE_EXIT",
+      "policies": {
+        "actual": {
+          "pnl": -9.751,
+          "events": [
+            {
+              "ts": 1796475971.023104,
+              "pnl": -9.751000000000005
+            }
+          ]
+        },
+        "hold": {
+          "pnl": 23.680999999999997,
+          "events": [
+            {
+              "ts": 1796476200.0,
+              "pnl": 23.680999999999997
+            }
+          ]
+        },
+        "full_delay0": {
+          "pnl": -9.751000000000005,
+          "events": [
+            {
+              "ts": 1796475971.012499,
+              "shares": 69.65,
+              "net_proceeds": 36.218,
+              "pnl": -9.751000000000005,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "full_delay1": {
+          "pnl": 23.681,
+          "events": [
+            {
+              "ts": 1796476200.0,
+              "shares": 69.65,
+              "net_proceeds": 69.65,
+              "pnl": 23.681,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 69.65,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay0": {
+          "pnl": -9.751000000000005,
+          "events": [
+            {
+              "ts": 1796475971.012499,
+              "shares": 69.65,
+              "net_proceeds": 36.218,
+              "pnl": -9.751000000000005,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay1": {
+          "pnl": 17.103,
+          "events": [
+            {
+              "ts": 1796476052.7607684,
+              "shares": 12.8,
+              "net_proceeds": 6.2219999999999995,
+              "pnl": -2.226000000000001,
+              "reason": "EXIT"
+            },
+            {
+              "ts": 1796476200.0,
+              "shares": 56.85000000000001,
+              "net_proceeds": 56.85000000000001,
+              "pnl": 19.329,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 56.85000000000001,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay0": {
+          "pnl": 23.681,
+          "events": [
+            {
+              "ts": 1796476200.0,
+              "shares": 69.65,
+              "net_proceeds": 69.65,
+              "pnl": 23.681,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 69.65,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay1": {
+          "pnl": 23.681,
+          "events": [
+            {
+              "ts": 1796476200.0,
+              "shares": 69.65,
+              "net_proceeds": 69.65,
+              "pnl": 23.681,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 69.65,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        }
+      },
+      "baseline_difference": -5.329070518200751e-15,
+      "actual_minus_hold": -33.431999999999995
+    },
+    {
+      "order_id": "PAPER-e787de40",
+      "market_id": "0x01f0ad7147ea44017a49e0494e0ee3e93f000000000000000000000000000000",
+      "side": "NO",
+      "actual_reason": "VALUE_EXIT",
+      "policies": {
+        "actual": {
+          "pnl": -14.925,
+          "events": [
+            {
+              "ts": 1796476251.0422537,
+              "pnl": -14.925
+            }
+          ]
+        },
+        "hold": {
+          "pnl": -37.014,
+          "events": [
+            {
+              "ts": 1796476500.0,
+              "pnl": -37.014
+            }
+          ]
+        },
+        "full_delay0": {
+          "pnl": -14.925,
+          "events": [
+            {
+              "ts": 1796476250.7737584,
+              "shares": 59.7,
+              "net_proceeds": 22.089000000000002,
+              "pnl": -14.925,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "full_delay1": {
+          "pnl": -37.014,
+          "events": [
+            {
+              "ts": 1796476500.0,
+              "shares": 59.7,
+              "net_proceeds": 0.0,
+              "pnl": -37.014,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 59.7,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay0": {
+          "pnl": -14.925,
+          "events": [
+            {
+              "ts": 1796476250.7737584,
+              "shares": 59.7,
+              "net_proceeds": 22.089000000000002,
+              "pnl": -14.925,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay1": {
+          "pnl": -37.014,
+          "events": [
+            {
+              "ts": 1796476500.0,
+              "shares": 59.7,
+              "net_proceeds": 0.0,
+              "pnl": -37.014,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 59.7,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay0": {
+          "pnl": -37.014,
+          "events": [
+            {
+              "ts": 1796476500.0,
+              "shares": 59.7,
+              "net_proceeds": 0.0,
+              "pnl": -37.014,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 59.7,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay1": {
+          "pnl": -37.014,
+          "events": [
+            {
+              "ts": 1796476500.0,
+              "shares": 59.7,
+              "net_proceeds": 0.0,
+              "pnl": -37.014,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 59.7,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        }
+      },
+      "baseline_difference": 0.0,
+      "actual_minus_hold": 22.089000000000002
+    },
+    {
+      "order_id": "PAPER-ca2807a6",
+      "market_id": "0x011bf3ac61f1c9e198de54b0051d58f694000000000000000000000000000000",
+      "side": "NO",
+      "actual_reason": "SETTLE",
+      "policies": {
+        "actual": {
+          "pnl": -9.0029,
+          "events": [
+            {
+              "ts": 1796476562.570214,
+              "pnl": -7.374500000000001
+            },
+            {
+              "ts": 1796476572.6205418,
+              "pnl": -1.6306999999999992
+            },
+            {
+              "ts": 1796477110.835663,
+              "pnl": 0.0022999999999990806
+            }
+          ]
+        },
+        "hold": {
+          "pnl": 6.605599999999999,
+          "events": [
+            {
+              "ts": 1796476800.0,
+              "pnl": 6.605599999999999
+            }
+          ]
+        },
+        "full_delay0": {
+          "pnl": -10.6115,
+          "events": [
+            {
+              "ts": 1796476562.2590785,
+              "shares": 28.72,
+              "net_proceeds": 11.5029,
+              "pnl": -10.6115,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "full_delay1": {
+          "pnl": 6.605599999999999,
+          "events": [
+            {
+              "ts": 1796476800.0,
+              "shares": 28.72,
+              "net_proceeds": 28.72,
+              "pnl": 6.605599999999999,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 28.72,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay0": {
+          "pnl": -10.6115,
+          "events": [
+            {
+              "ts": 1796476562.2590785,
+              "shares": 28.72,
+              "net_proceeds": 11.5029,
+              "pnl": -10.6115,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay1": {
+          "pnl": 6.605599999999999,
+          "events": [
+            {
+              "ts": 1796476800.0,
+              "shares": 28.72,
+              "net_proceeds": 28.72,
+              "pnl": 6.605599999999999,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 28.72,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay0": {
+          "pnl": 6.605599999999999,
+          "events": [
+            {
+              "ts": 1796476800.0,
+              "shares": 28.72,
+              "net_proceeds": 28.72,
+              "pnl": 6.605599999999999,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 28.72,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay1": {
+          "pnl": 6.605599999999999,
+          "events": [
+            {
+              "ts": 1796476800.0,
+              "shares": 28.72,
+              "net_proceeds": 28.72,
+              "pnl": 6.605599999999999,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 28.72,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        }
+      },
+      "baseline_difference": -1.6085999999999991,
+      "actual_minus_hold": -15.6085
+    },
+    {
+      "order_id": "PAPER-ea529854",
+      "market_id": "0x0162384604f3e2c1fc8e4efb7c9911e534000000000000000000000000000000",
+      "side": "YES",
+      "actual_reason": "VALUE_EXIT",
+      "policies": {
+        "actual": {
+          "pnl": 1.799,
+          "events": [
+            {
+              "ts": 1796476971.5314238,
+              "pnl": 1.7990000000000013
+            }
+          ]
+        },
+        "hold": {
+          "pnl": 5.397,
+          "events": [
+            {
+              "ts": 1796477100.0,
+              "pnl": 5.397
+            }
+          ]
+        },
+        "full_delay0": {
+          "pnl": 1.7990000000000013,
+          "events": [
+            {
+              "ts": 1796476971.2680728,
+              "shares": 17.99,
+              "net_proceeds": 14.392,
+              "pnl": 1.7990000000000013,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "full_delay1": {
+          "pnl": -2.3386999999999993,
+          "events": [
+            {
+              "ts": 1796476999.361268,
+              "shares": 17.99,
+              "net_proceeds": 10.254299999999999,
+              "pnl": -2.3386999999999993,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay0": {
+          "pnl": 1.7990000000000013,
+          "events": [
+            {
+              "ts": 1796476971.2680728,
+              "shares": 17.99,
+              "net_proceeds": 14.392,
+              "pnl": 1.7990000000000013,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay1": {
+          "pnl": -2.3386999999999993,
+          "events": [
+            {
+              "ts": 1796476999.361268,
+              "shares": 17.99,
+              "net_proceeds": 10.254299999999999,
+              "pnl": -2.3386999999999993,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay0": {
+          "pnl": -1.7989999999999995,
+          "events": [
+            {
+              "ts": 1796477001.639099,
+              "shares": 17.99,
+              "net_proceeds": 10.793999999999999,
+              "pnl": -1.7989999999999995,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay1": {
+          "pnl": -0.719599999999998,
+          "events": [
+            {
+              "ts": 1796477003.90369,
+              "shares": 17.99,
+              "net_proceeds": 11.8734,
+              "pnl": -0.719599999999998,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        }
+      },
+      "baseline_difference": 1.3322676295501878e-15,
+      "actual_minus_hold": -3.5980000000000003
+    },
+    {
+      "order_id": "PAPER-8be7a316",
+      "market_id": "0x01f23d93bcf4f4416fa9dd6f8d3da2bc56000000000000000000000000000000",
+      "side": "YES",
+      "actual_reason": "VALUE_EXIT",
+      "policies": {
+        "actual": {
+          "pnl": -3.4965,
+          "events": [
+            {
+              "ts": 1796477248.60271,
+              "pnl": -3.496500000000001
+            }
+          ]
+        },
+        "hold": {
+          "pnl": 1.4985,
+          "events": [
+            {
+              "ts": 1796477400.0,
+              "pnl": 1.4985
+            }
+          ]
+        },
+        "full_delay0": {
+          "pnl": -3.496500000000001,
+          "events": [
+            {
+              "ts": 1796477248.5969088,
+              "shares": 16.65,
+              "net_proceeds": 11.654999999999998,
+              "pnl": -3.496500000000001,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "full_delay1": {
+          "pnl": -0.4994999999999994,
+          "events": [
+            {
+              "ts": 1796477328.4534163,
+              "shares": 16.65,
+              "net_proceeds": 14.652,
+              "pnl": -0.4994999999999994,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay0": {
+          "pnl": -3.496500000000001,
+          "events": [
+            {
+              "ts": 1796477248.5969088,
+              "shares": 16.65,
+              "net_proceeds": 11.654999999999998,
+              "pnl": -3.496500000000001,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay1": {
+          "pnl": -0.4994999999999994,
+          "events": [
+            {
+              "ts": 1796477328.4534163,
+              "shares": 16.65,
+              "net_proceeds": 14.652,
+              "pnl": -0.4994999999999994,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay0": {
+          "pnl": 1.4984999999999993,
+          "events": [
+            {
+              "ts": 1796477400.0,
+              "shares": 16.65,
+              "net_proceeds": 16.65,
+              "pnl": 1.4984999999999993,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 16.65,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay1": {
+          "pnl": 1.4984999999999993,
+          "events": [
+            {
+              "ts": 1796477400.0,
+              "shares": 16.65,
+              "net_proceeds": 16.65,
+              "pnl": 1.4984999999999993,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 16.65,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        }
+      },
+      "baseline_difference": -8.881784197001252e-16,
+      "actual_minus_hold": -4.995
+    },
+    {
+      "order_id": "PAPER-0d095e41",
+      "market_id": "0x01349484910a3a699d8c7c0bc94ed1d139000000000000000000000000000000",
+      "side": "NO",
+      "actual_reason": "SETTLE",
+      "policies": {
+        "actual": {
+          "pnl": 4.0083,
+          "events": [
+            {
+              "ts": 1796477552.4976895,
+              "pnl": 0.5102999999999991
+            },
+            {
+              "ts": 1796478008.7107422,
+              "pnl": 3.498
+            }
+          ]
+        },
+        "hold": {
+          "pnl": 5.903699999999999,
+          "events": [
+            {
+              "ts": 1796477700.0,
+              "pnl": 5.903699999999999
+            }
+          ]
+        },
+        "full_delay0": {
+          "pnl": -1.4312000000000022,
+          "events": [
+            {
+              "ts": 1796477499.4383473,
+              "shares": 17.89,
+              "net_proceeds": 10.5551,
+              "pnl": -1.4312000000000022,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "full_delay1": {
+          "pnl": 5.9037,
+          "events": [
+            {
+              "ts": 1796477700.0,
+              "shares": 17.89,
+              "net_proceeds": 17.89,
+              "pnl": 5.9037,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 17.89,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay0": {
+          "pnl": -1.4312000000000022,
+          "events": [
+            {
+              "ts": 1796477499.4383473,
+              "shares": 17.89,
+              "net_proceeds": 10.5551,
+              "pnl": -1.4312000000000022,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay1": {
+          "pnl": 5.9037,
+          "events": [
+            {
+              "ts": 1796477700.0,
+              "shares": 17.89,
+              "net_proceeds": 17.89,
+              "pnl": 5.9037,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 17.89,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay0": {
+          "pnl": 5.9037,
+          "events": [
+            {
+              "ts": 1796477700.0,
+              "shares": 17.89,
+              "net_proceeds": 17.89,
+              "pnl": 5.9037,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 17.89,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay1": {
+          "pnl": 5.9037,
+          "events": [
+            {
+              "ts": 1796477700.0,
+              "shares": 17.89,
+              "net_proceeds": 17.89,
+              "pnl": 5.9037,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 17.89,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        }
+      },
+      "baseline_difference": -5.4395000000000024,
+      "actual_minus_hold": -1.8953999999999986
+    },
+    {
+      "order_id": "PAPER-04fbc744",
+      "market_id": "0x01858f52df50292aff1899e1a9672e98ba000000000000000000000000000000",
+      "side": "YES",
+      "actual_reason": "SETTLE",
+      "policies": {
+        "actual": {
+          "pnl": 1.0772,
+          "events": [
+            {
+              "ts": 1796478309.7641335,
+              "pnl": 1.0772000000000004
+            }
+          ]
+        },
+        "hold": {
+          "pnl": 1.0772000000000004,
+          "events": [
+            {
+              "ts": 1796478000.0,
+              "pnl": 1.0772000000000004
+            }
+          ]
+        },
+        "full_delay0": {
+          "pnl": 1.0772000000000006,
+          "events": [
+            {
+              "ts": 1796478000.0,
+              "shares": 6.42,
+              "net_proceeds": 6.42,
+              "pnl": 1.0772000000000006,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 6.42,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "full_delay1": {
+          "pnl": 1.0772000000000006,
+          "events": [
+            {
+              "ts": 1796478000.0,
+              "shares": 6.42,
+              "net_proceeds": 6.42,
+              "pnl": 1.0772000000000006,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 6.42,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay0": {
+          "pnl": 1.0772000000000006,
+          "events": [
+            {
+              "ts": 1796478000.0,
+              "shares": 6.42,
+              "net_proceeds": 6.42,
+              "pnl": 1.0772000000000006,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 6.42,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay1": {
+          "pnl": 1.0772000000000006,
+          "events": [
+            {
+              "ts": 1796478000.0,
+              "shares": 6.42,
+              "net_proceeds": 6.42,
+              "pnl": 1.0772000000000006,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 6.42,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay0": {
+          "pnl": 1.0772000000000006,
+          "events": [
+            {
+              "ts": 1796478000.0,
+              "shares": 6.42,
+              "net_proceeds": 6.42,
+              "pnl": 1.0772000000000006,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 6.42,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay1": {
+          "pnl": 1.0772000000000006,
+          "events": [
+            {
+              "ts": 1796478000.0,
+              "shares": 6.42,
+              "net_proceeds": 6.42,
+              "pnl": 1.0772000000000006,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 6.42,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        }
+      },
+      "baseline_difference": 6.661338147750939e-16,
+      "actual_minus_hold": -4.440892098500626e-16
+    },
+    {
+      "order_id": "PAPER-b7cebbf7",
+      "market_id": "0x0103ef8366dc3a899f69dce7ea1cbb7858000000000000000000000000000000",
+      "side": "NO",
+      "actual_reason": "VALUE_EXIT",
+      "policies": {
+        "actual": {
+          "pnl": 11.7453,
+          "events": [
+            {
+              "ts": 1796478213.3985128,
+              "pnl": 13.752000000000017
+            },
+            {
+              "ts": 1796478223.715019,
+              "pnl": 1.7400999999999982
+            },
+            {
+              "ts": 1796478236.2840788,
+              "pnl": -3.7467999999999932
+            }
+          ]
+        },
+        "hold": {
+          "pnl": -193.04209999999998,
+          "events": [
+            {
+              "ts": 1796478300.0,
+              "pnl": -193.04209999999998
+            }
+          ]
+        },
+        "full_delay0": {
+          "pnl": 3.2719000000000165,
+          "events": [
+            {
+              "ts": 1796478223.5096927,
+              "shares": 327.19,
+              "net_proceeds": 196.314,
+              "pnl": 3.2719000000000165,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "full_delay1": {
+          "pnl": -193.04209999999998,
+          "events": [
+            {
+              "ts": 1796478300.0,
+              "shares": 327.19,
+              "net_proceeds": 0.0,
+              "pnl": -193.04209999999998,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 327.19,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay0": {
+          "pnl": 16.107100000000038,
+          "events": [
+            {
+              "ts": 1796478213.390398,
+              "shares": 91.68,
+              "net_proceeds": 67.84320000000001,
+              "pnl": 13.752000000000017,
+              "reason": "EXIT"
+            },
+            {
+              "ts": 1796478223.5096927,
+              "shares": 235.51,
+              "net_proceeds": 141.30599999999998,
+              "pnl": 2.3551000000000215,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay1": {
+          "pnl": -193.04209999999998,
+          "events": [
+            {
+              "ts": 1796478300.0,
+              "shares": 327.19,
+              "net_proceeds": 0.0,
+              "pnl": -193.04209999999998,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 327.19,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay0": {
+          "pnl": -193.04209999999998,
+          "events": [
+            {
+              "ts": 1796478300.0,
+              "shares": 327.19,
+              "net_proceeds": 0.0,
+              "pnl": -193.04209999999998,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 327.19,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay1": {
+          "pnl": -193.04209999999998,
+          "events": [
+            {
+              "ts": 1796478300.0,
+              "shares": 327.19,
+              "net_proceeds": 0.0,
+              "pnl": -193.04209999999998,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 327.19,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        }
+      },
+      "baseline_difference": -8.473399999999984,
+      "actual_minus_hold": 204.7874
+    },
+    {
+      "order_id": "PAPER-bd7ae1ce",
+      "market_id": "0x014838814a83170905b596e1ddd58aa2f7000000000000000000000000000000",
+      "side": "YES",
+      "actual_reason": "SETTLE",
+      "policies": {
+        "actual": {
+          "pnl": -67.5319,
+          "events": [
+            {
+              "ts": 1796478467.7583737,
+              "pnl": -9.140799999999995
+            },
+            {
+              "ts": 1796478482.738808,
+              "pnl": -58.382700000000014
+            },
+            {
+              "ts": 1796478914.038443,
+              "pnl": -0.008399999999994634
+            }
+          ]
+        },
+        "hold": {
+          "pnl": -191.9988,
+          "events": [
+            {
+              "ts": 1796478600.0,
+              "pnl": -191.9988
+            }
+          ]
+        },
+        "full_delay0": {
+          "pnl": -68.19279999999999,
+          "events": [
+            {
+              "ts": 1796478482.726944,
+              "shares": 228.57,
+              "net_proceeds": 123.806,
+              "pnl": -68.19279999999999,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "full_delay1": {
+          "pnl": -53.702500000000015,
+          "events": [
+            {
+              "ts": 1796478484.9658973,
+              "shares": 228.57,
+              "net_proceeds": 138.29629999999997,
+              "pnl": -53.702500000000015,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay0": {
+          "pnl": -67.32839999999997,
+          "events": [
+            {
+              "ts": 1796478467.5098796,
+              "shares": 35.97,
+              "net_proceeds": 19.7835,
+              "pnl": -10.431299999999997,
+              "reason": "EXIT"
+            },
+            {
+              "ts": 1796478472.4420674,
+              "shares": 110.46,
+              "net_proceeds": 60.753,
+              "pnl": -32.033399999999986,
+              "reason": "EXIT"
+            },
+            {
+              "ts": 1796478477.5458806,
+              "shares": 10.0,
+              "net_proceeds": 5.6000000000000005,
+              "pnl": -2.8,
+              "reason": "EXIT"
+            },
+            {
+              "ts": 1796478482.4627254,
+              "shares": 25.0,
+              "net_proceeds": 12.75,
+              "pnl": -8.249999999999996,
+              "reason": "EXIT"
+            },
+            {
+              "ts": 1796478482.726944,
+              "shares": 47.14,
+              "net_proceeds": 25.7839,
+              "pnl": -13.8137,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay1": {
+          "pnl": -53.702500000000015,
+          "events": [
+            {
+              "ts": 1796478484.9658973,
+              "shares": 228.57,
+              "net_proceeds": 138.29629999999997,
+              "pnl": -53.702500000000015,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay0": {
+          "pnl": -191.9988,
+          "events": [
+            {
+              "ts": 1796478600.0,
+              "shares": 228.57,
+              "net_proceeds": 0.0,
+              "pnl": -191.9988,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 228.57,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay1": {
+          "pnl": -191.9988,
+          "events": [
+            {
+              "ts": 1796478600.0,
+              "shares": 228.57,
+              "net_proceeds": 0.0,
+              "pnl": -191.9988,
+              "reason": "SETTLE"
+            }
+          ],
+          "residual_settled": 228.57,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        }
+      },
+      "baseline_difference": -0.660899999999998,
+      "actual_minus_hold": 124.4669
+    },
+    {
+      "order_id": "PAPER-44eee8ff",
+      "market_id": "0x011a2942fe5f88f7bf9ec4d599ba9de55d000000000000000000000000000000",
+      "side": "YES",
+      "actual_reason": "VALUE_EXIT",
+      "policies": {
+        "actual": {
+          "pnl": -63.1109,
+          "events": [
+            {
+              "ts": 1796478662.3085198,
+              "pnl": -11.22488935605222
+            },
+            {
+              "ts": 1796478672.3730903,
+              "pnl": -51.886010643947785
+            }
+          ]
+        },
+        "hold": {
+          "pnl": 81.4933,
+          "events": [
+            {
+              "ts": 1796478900.0,
+              "pnl": 81.4933
+            }
+          ]
+        },
+        "full_delay0": {
+          "pnl": -62.3754,
+          "events": [
+            {
+              "ts": 1796478672.133299,
+              "shares": 271.14,
+              "net_proceeds": 127.27129999999998,
+              "pnl": -62.3754,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "full_delay1": {
+          "pnl": -142.09629999999999,
+          "events": [
+            {
+              "ts": 1796478729.4692457,
+              "shares": 271.14,
+              "net_proceeds": 47.550399999999996,
+              "pnl": -142.09629999999999,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay0": {
+          "pnl": -63.29090000000001,
+          "events": [
+            {
+              "ts": 1796478659.5625715,
+              "shares": 23.5,
+              "net_proceeds": 10.515,
+              "pnl": -5.921886663716162,
+              "reason": "EXIT"
+            },
+            {
+              "ts": 1796478662.0581846,
+              "shares": 27.5,
+              "net_proceeds": 12.375,
+              "pnl": -6.859654606476358,
+              "reason": "EXIT"
+            },
+            {
+              "ts": 1796478672.133299,
+              "shares": 220.14,
+              "net_proceeds": 103.46579999999999,
+              "pnl": -50.50935872980749,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "partial_delay1": {
+          "pnl": -110.13149999999999,
+          "events": [
+            {
+              "ts": 1796478718.0083325,
+              "shares": 271.14,
+              "net_proceeds": 79.5152,
+              "pnl": -110.13149999999999,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay0": {
+          "pnl": -140.7629,
+          "events": [
+            {
+              "ts": 1796478727.1888149,
+              "shares": 271.14,
+              "net_proceeds": 48.883799999999994,
+              "pnl": -140.7629,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        },
+        "confirmed_delay1": {
+          "pnl": -142.09629999999999,
+          "events": [
+            {
+              "ts": 1796478729.4692457,
+              "shares": 271.14,
+              "net_proceeds": 47.550399999999996,
+              "pnl": -142.09629999999999,
+              "reason": "EXIT"
+            }
+          ],
+          "residual_settled": 0,
+          "incomplete_exit_path": false,
+          "assumption": "仅在已记录盘口模拟成交；未记录时段假设不卖，剩余持有至结算"
+        }
+      },
+      "baseline_difference": 0.7355000000000018,
+      "actual_minus_hold": -144.6042
+    }
+  ],
+  "excluded": [],
+  "summaries": {
+    "actual": {
+      "trades": 11,
+      "pnl": -301.82290000000006,
+      "wins": 4,
+      "gross_gains": 18.6298,
+      "gross_losses": -320.45270000000005,
+      "worst_trade": -152.6345,
+      "realized_curve_max_drawdown": 301.8229,
+      "liquidation_value_drawdown": null,
+      "incomplete_paths": 0
+    },
+    "hold": {
+      "trades": 11,
+      "pnl": -496.39660000000003,
+      "wins": 7,
+      "gross_gains": 125.6563,
+      "gross_losses": -622.0528999999999,
+      "worst_trade": -199.998,
+      "realized_curve_max_drawdown": 577.8899,
+      "liquidation_value_drawdown": null,
+      "incomplete_paths": 0
+    },
+    "full_delay0": {
+      "trades": 11,
+      "pnl": -310.4416,
+      "wins": 3,
+      "gross_gains": 6.148100000000018,
+      "gross_losses": -316.5897,
+      "worst_trade": -145.8063,
+      "realized_curve_max_drawdown": 310.4416,
+      "liquidation_value_drawdown": null,
+      "incomplete_paths": 0
+    },
+    "full_delay1": {
+      "trades": 11,
+      "pnl": -591.4235999999999,
+      "wins": 4,
+      "gross_gains": 37.2675,
+      "gross_losses": -628.6911,
+      "worst_trade": -199.998,
+      "realized_curve_max_drawdown": 591.4235999999999,
+      "liquidation_value_drawdown": null,
+      "incomplete_paths": 0
+    },
+    "partial_delay0": {
+      "trades": 11,
+      "pnl": -303.7489999999999,
+      "wins": 3,
+      "gross_gains": 18.98330000000004,
+      "gross_losses": -322.73229999999995,
+      "worst_trade": -151.89779999999996,
+      "realized_curve_max_drawdown": 303.7489999999999,
+      "liquidation_value_drawdown": null,
+      "incomplete_paths": 0
+    },
+    "partial_delay1": {
+      "trades": 11,
+      "pnl": -511.8450999999999,
+      "wins": 4,
+      "gross_gains": 30.689500000000002,
+      "gross_losses": -542.5346,
+      "worst_trade": -193.04209999999998,
+      "realized_curve_max_drawdown": 511.8450999999999,
+      "liquidation_value_drawdown": null,
+      "incomplete_paths": 0
+    },
+    "confirmed_delay0": {
+      "trades": 11,
+      "pnl": -713.4877999999999,
+      "wins": 5,
+      "gross_gains": 38.766,
+      "gross_losses": -752.2538,
+      "worst_trade": -193.04209999999998,
+      "realized_curve_max_drawdown": 713.4877999999999,
+      "liquidation_value_drawdown": null,
+      "incomplete_paths": 0
+    },
+    "confirmed_delay1": {
+      "trades": 11,
+      "pnl": -683.8109999999999,
+      "wins": 5,
+      "gross_gains": 38.766,
+      "gross_losses": -722.577,
+      "worst_trade": -193.04209999999998,
+      "realized_curve_max_drawdown": 683.8109999999999,
+      "liquidation_value_drawdown": null,
+      "incomplete_paths": 0
+    }
+  },
+  "confirmation": {
+    "seconds": 4,
+    "distinct_books": 3,
+    "max_gap_seconds": 5,
+    "selected_by": "预先固定诊断参数，未经优化"
+  },
+  "limitations": [
+    "盘口可见不保证成交；延迟场景仍不模拟排队及竞争",
+    "退出审计在实际平仓后停止；缺失路径的结果是条件场景，不可用于自动选择赢家",
+    "每个盘口时间戳最多消费一次；同价位扣除先前模拟消耗，不假定隐含补单，可能低估后续流动性",
+    "回撤仅为已实现收益曲线；完整账户回放和可清算价值回撤尚不具备足够数据",
+    "结算回放时间使用市场结束时间，不等于实际到账时间",
+    "新快照提供平仓后的持续观测；旧快照没有执行时间与数量约束时不补造路径"
+  ],
+  "approved_for_trading": false,
+  "source_sha256": "98867b450c454b7ad97904e74822e2d07f3762e38c582d41c392b03dfd58a323",
+  "script_sha256": "7502a842b9175678a168584594af9e8a7c7a004668ca770db663fdb1ddb1e1d6"
+}
