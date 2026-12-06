@@ -187,3 +187,19 @@ AI_ANALYSIS_BASE_URL = os.getenv("AI_ANALYSIS_BASE_URL", "https://cf.api.fan/v1"
 AI_ANALYSIS_API_KEY = os.getenv("AI_ANALYSIS_API_KEY", "")
 AI_ANALYSIS_MODEL = os.getenv("AI_ANALYSIS_MODEL", "")
 AI_ANALYSIS_LOSS_THRESHOLD = float(os.getenv("AI_ANALYSIS_LOSS_THRESHOLD", str(MAX_DAILY_LOSS_USD)))
+
+# ──────────────────────────────────────────────
+# LOSS OPTIMIZATION — 快速止损与动态退出
+# ──────────────────────────────────────────────
+# 快速止损：入场后多少秒内edge转负立即退出
+EDGE_FAST_STOP_WINDOW = float(os.getenv("EDGE_FAST_STOP_WINDOW", "30.0"))
+# 快速止损的edge阈值：入场后如果edge低于此值触发快速止损
+EDGE_FAST_STOP_THRESHOLD = float(os.getenv("EDGE_FAST_STOP_THRESHOLD", "0.0"))
+# Z值反转止损：入场后Z值反转超过此标准差数触发止损
+EDGE_Z_REVERSAL_THRESHOLD = float(os.getenv("EDGE_Z_REVERSAL_THRESHOLD", "1.5"))
+# 临期强制平仓：距离到期少于此秒数强制平掉所有持仓
+EDGE_FORCE_CLOSE_BEFORE_EXPIRY = float(os.getenv("EDGE_FORCE_CLOSE_BEFORE_EXPIRY", "180.0"))
+# 动态退出：edge低于此值时立即评估退出（不等待确认）
+EDGE_DYNAMIC_EXIT_THRESHOLD = float(os.getenv("EDGE_DYNAMIC_EXIT_THRESHOLD", "0.02"))
+# 持仓最短时间：除非触发止损，否则至少持有此时间（避免过早退出盈利仓位）
+EDGE_MIN_HOLD_SECONDS = float(os.getenv("EDGE_MIN_HOLD_SECONDS", "60.0"))
